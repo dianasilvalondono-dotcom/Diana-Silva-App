@@ -1672,12 +1672,15 @@ function App() {
 
   /* ── Navegación: tres puertas ── */
   const NAV_ICONS = {
+    // Inicio lleva el aro de Ronda (el del logo): Adentro ya usa la casa.
+    inicio: <><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="12" r="2.6" fill="currentColor" /></>,
     rondas: <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />,
     ahora: <path d="M4 10.5 12 4l8 6.5V20H4zM10 20v-5h4v5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />,
     juntas: <path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.5 0a2.6 2.6 0 1 0 0-5.2M3.5 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5m2.5-5c2 .2 3.6 1.9 4 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />,
   }
 
   const NAV = [
+    { id: 'inicio', label: 'Inicio' },
     { id: 'rondas', label: 'Afuera' },
     { id: 'ahora',  label: 'Adentro' },
     { id: 'juntas', label: 'Juntas' },
@@ -1957,7 +1960,7 @@ function App() {
     </header>
   )
 
-  /* ── Barra inferior: Afuera · Adentro · Juntas ── */
+  /* ── Barra inferior: Inicio · Afuera · Adentro · Juntas ── */
   const bottomNav = (
     <nav aria-label="Secciones" inert={fondoInerte || hojaPlanAbierta} style={{
       position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
