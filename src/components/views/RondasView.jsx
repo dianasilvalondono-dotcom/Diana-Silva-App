@@ -4,17 +4,22 @@
 
    Diseño aprobado por Diana (oct 2026): telón morado arriba (lo pinta
    App.jsx) y hoja clara redondeada con el contenido. Aquí van el plan
-   sugerido, los filtros de sala, la lista de planes y "el plan abierto",
-   que sube como hoja desde abajo sin cambiar de pantalla.
+   sugerido, los filtros de sala, la lista de planes y "el plan abierto".
+   Portada (dic 2026, rama plan-portada): cada plan es una tarjeta con su
+   portada arriba, como una ficha de evento; el plan abierto es una página
+   completa cuyo fondo toma el color de la portada, con la hoja clara
+   "Antes de ir" debajo de las acciones.
    Rosado y verde solo en etiquetas pequeñas. El color nunca va solo:
    siempre acompañado de texto. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { C } from '../../constants/colors'
 import { FONT_DISPLAY } from '../../constants/tokens'
 import { ESPACIO_FLOTANTES } from '../../constants/flotantes'
-import { CIUDADES, SALAS, ACCESO, MODALIDAD, CIUDAD_KEY, CIUDAD_POR_DEFECTO, ciudadValida } from '../../constants/curaduria'
+import { CIUDADES, SALAS, ACCESO, MODALIDAD, RUIDO, CIUDAD_KEY, CIUDAD_POR_DEFECTO, ciudadValida } from '../../constants/curaduria'
 import { load, save } from '../../utils/helpers'
-import { getPlanes, getReservas, getReservasLocales, reservarCupo, liberarCupo, enviarReporte } from '../../lib/curaduria'
+import { getPlanes, getReservas, getReservasLocales, reservarCupo, liberarCupo, enviarReporte, getDireccion, proximaFecha } from '../../lib/curaduria'
+import PortadaPlan from '../ui/PortadaPlan'
+import { FONDO_POR_DEFECTO, TEXTO_CLARO } from '../../utils/colorPortada'
 import { track } from '../../lib/analytics'
 import LineaCrisis from '../ui/LineaCrisis'
 import { EnlacePolitica } from '../Autorizaciones'
@@ -49,6 +54,13 @@ const partesFecha = (plan) => {
   if (!d) return null
   const p = Object.fromEntries(FORMATO_DIA.formatToParts(d).map(x => [x.type, x.value]))
   return [mayuscula(p.weekday), `${p.day} ${p.month}`, FORMATO_HORA.format(d)]
+}
+/* Para el afiche: ['Jueves', '6:00 p. m.'] */
+const fechaAfiche = (plan) => {
+  const f = partesFecha(plan)
+  if (f) return [f[0], f[2]]
+  const [dia, hora] = (plan.cuando || '').split(', ')
+  return dia ? [dia, hora || ''] : null
 }
 const cuandoVisible = (plan) => {
   const f = partesFecha(plan)
@@ -111,11 +123,6 @@ const eyebrow = (color) => ({
   fontSize: 12, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color,
 })
 
-/* Rosado para las salas de conversación, verde para las de hacer. */
-const SALA_TONO = {
-  salon: 'rosa', mesa: 'rosa', acompanamiento: 'rosa',
-  taller: 'verde', movimiento: 'verde', ciudad: 'verde',
-}
 const pillStyle = (tono) => {
   const tonos = {
     rosa: { background: C.orquideaClara, color: C.morado },
@@ -130,25 +137,6 @@ const pillStyle = (tono) => {
   }
 }
 
-/* "Jueves, 6:00 p. m." → ["Jue", "6:00 p. m."] */
-const partirCuando = (cuando = '') => {
-  const i = cuando.indexOf(', ')
-  if (i === -1) return [cuando, '']
-  return [cuando.slice(0, 3), cuando.slice(i + 2).replace(/ /g, '\u00a0')]
-}
-
-function Etiquetas({ plan }) {
-  return (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-      <span style={pillStyle('rosaFuerte')}>{ACCESO[plan.acceso]}</span>
-      <span style={pillStyle('verde')}>✓ Organizadora verificada · nivel {plan.verificacion}</span>
-      {plan.modalidad === 'en-linea' && <span style={pillStyle('agua')}>{MODALIDAD['en-linea']}</span>}
-      {plan.ejemplo && (
-        <span style={{ ...pillStyle('agua'), background: 'transparent', border: `1px solid ${C.border}`, color: C.muted }}>Ejemplo</span>
-      )}
-    </div>
-  )
-}
 
 /* ── Selector de ciudad (compacto) ──
    Botones de elegir (aria-pressed), como los filtros de sala: no son
@@ -174,82 +162,143 @@ function SelectorCiudad({ ciudad, onChange }) {
   )
 }
 
-/* ── El plan sugerido ── */
-function PlanDestacado({ plan, reservado, onAbrir }) {
+/* ── Datos para decidir ── */
+const FORMATO_PESOS = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
+/* "$85.000 · precio final". Sin precio (o en 0) no hay etiqueta. */
+const textoPrecio = (plan) => (plan.precio_cop > 0
+  ? `${FORMATO_PESOS.format(plan.precio_cop).replace(/\s/g, '')} · precio final`
+  : null)
+const pillPrecio = {
+  display: 'inline-block', background: C.sageClara, color: C.olivaOscura,
+  fontSize: 14, fontWeight: 600, borderRadius: 10, padding: '6px 12px', whiteSpace: 'nowrap',
+}
+/* 90 → "1 h 30 min"; 60 → "1 hora"; 45 → "45 min" */
+const textoDuracion = (min) => {
+  if (!min) return null
+  const h = Math.floor(min / 60), m = min % 60
+  if (!h) return `${m} min`
+  if (!m) return h === 1 ? '1 hora' : `${h} horas`
+  return `${h} h ${m} min`
+}
+const textoGrupo = (plan) => {
+  if (!plan.cupos) return null
+  const base = `Grupo de ${plan.cupos}`
+  if (plan.restantes == null) return base
+  if (plan.restantes === 0) return `${base} · cupos llenos`
+  return `${base} · ${plan.restantes === 1 ? 'queda 1 cupo' : `quedan ${plan.restantes} cupos`}`
+}
+const textoSinHablar = (v) => (v == null ? null
+  : v ? 'Sí. Puedes ir y solo escuchar.'
+  : 'Aquí se conversa: te invitan a participar.')
+const textoAcceso = (a) => (a === 'mixto' ? 'Mixto: mujeres y hombres' : ACCESO[a] || null)
+const zonaDe = (plan) => plan.zona || plan.barrio
+
+const sinMovimiento = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/* ── Archivo de calendario (.ics) ── */
+const fechaIcs = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+const escaparIcs = (t = '') => String(t).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1')
+function descargarCalendario(plan) {
+  const inicio = fechaDe(plan) || proximaFecha(plan.cuando)
+  if (!inicio) return false
+  const fin = new Date(inicio.getTime() + (plan.duracion_min || 120) * 60 * 1000)
+  const lugar = plan.modalidad === 'en-linea' ? 'En línea' : [zonaDe(plan), CIUDADES.find(c => c.id === plan.ciudad)?.label].filter(Boolean).join(', ')
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ronda//Planes//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${plan.id}@rondahub.com`,
+    `DTSTAMP:${fechaIcs(new Date())}`,
+    `DTSTART:${fechaIcs(inicio)}`,
+    `DTEND:${fechaIcs(fin)}`,
+    `SUMMARY:${escaparIcs(plan.titulo)}`,
+    `LOCATION:${escaparIcs(lugar)}`,
+    `DESCRIPTION:${escaparIcs('Plan elegido por Ronda. La dirección te llega cuando apartes tu cupo.')}`,
+    'END:VEVENT', 'END:VCALENDAR',
+  ].join('\r\n')
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'plan-ronda.ics'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return true
+}
+
+/* ── Un plan de la lista: tarjeta con la portada arriba ── */
+/* compacta: en la cuadrícula de dos columnas, debajo del plan sugerido. */
+function TarjetaPlan({ plan, reservado, onAbrir, compacta = false }) {
+  const precio = textoPrecio(plan)
   return (
-    <article style={{
-      background: C.card, border: '1px solid rgba(20,24,51,0.08)', borderRadius: 20, padding: 20,
+    <button onClick={() => onAbrir(plan)} style={{
+      display: 'block', width: '100%', padding: 0, background: 'none', border: 'none',
+      cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: C.navy,
     }}>
-      <div style={eyebrow(C.morado)}>{salaLabel(plan.sala)} · {plan.barrio}</div>
-      <h2 style={{ margin: '10px 0 6px', fontFamily: FONT_DISPLAY, fontSize: 30, fontWeight: 600, lineHeight: 1.05, color: C.navy }}>
+      <PortadaPlan plan={plan} compacta={compacta} etiqueta={salaLabel(plan.sala)} fecha={fechaAfiche(plan)} />
+      <span style={{ display: 'block', ...eyebrow(C.oliva), fontSize: compacta ? 11 : 12, letterSpacing: compacta ? '0.08em' : '0.14em', marginTop: 4 }}>{cuandoVisible(plan)}</span>
+      <span style={{ display: 'block', margin: compacta ? '4px 0 6px' : '6px 0 8px', fontFamily: FONT_DISPLAY, fontSize: compacta ? 21 : 28, fontWeight: 600, lineHeight: 1.08 }}>
         {plan.titulo}
-      </h2>
-      <div style={{ fontSize: 15, color: C.muted, marginBottom: 12 }}>
-        {cuandoVisible(plan)} · con {plan.anfitriona}{cuposVisibles(plan) ? ` · ${cuposVisibles(plan)}` : ''}
-      </div>
-      <Etiquetas plan={plan} />
-      <p style={{
-        margin: '14px 0 16px', paddingTop: 12, borderTop: '1px solid rgba(20,24,51,0.12)',
-        fontFamily: FONT_DISPLAY, fontStyle: 'italic', fontSize: 20, lineHeight: 1.3, color: C.navy,
-      }}>
-        {plan.cedula.porque}
-      </p>
-      {reservado && (
-        <div style={{ fontSize: 14, fontWeight: 600, color: C.oliva, marginBottom: 10 }}>Tu cupo está apartado ✓</div>
-      )}
-      <button onClick={() => onAbrir(plan)} style={{
-        width: '100%', height: 50, border: 'none', borderRadius: 14, cursor: 'pointer',
-        background: C.morado, color: '#FFFFFF', fontSize: 16, fontWeight: 600,
-        letterSpacing: '0.03em', fontFamily: 'inherit',
-      }}>
-        Ver plan
-      </button>
-    </article>
+      </span>
+      <span style={{ display: 'flex', alignItems: 'center', gap: compacta ? 6 : 8, flexWrap: 'wrap', fontSize: compacta ? 14 : 15, color: C.muted, lineHeight: 1.35 }}>
+        <span>{(compacta ? [zonaDe(plan), ACCESO[plan.acceso]] : [zonaDe(plan), ACCESO[plan.acceso], cuposVisibles(plan)]).filter(Boolean).join(' · ')}</span>
+        {precio && <span style={compacta ? { ...pillPrecio, fontSize: 13, padding: '4px 8px' } : pillPrecio}>{compacta ? precio.replace(' · precio final', '') : precio}</span>}
+        {plan.ejemplo && (
+          <span style={{ ...pillStyle('agua'), background: 'transparent', border: `1px solid ${C.border}`, color: C.muted }}>Ejemplo</span>
+        )}
+      </span>
+      {reservado && <span style={{ display: 'block', marginTop: 8, fontSize: 15, fontWeight: 600, color: C.oliva }}>Tu cupo está apartado ✓</span>}
+    </button>
   )
 }
 
-/* ── Un plan de la lista ── */
-function FilaPlan({ plan, reservado, onAbrir }) {
-  const fecha = partesFecha(plan)
-  const [dia, hora] = fecha ? [`${fecha[0].slice(0, 3)} ${fecha[1]}`, fecha[2].replace(/ /g, '\u00a0')] : partirCuando(plan.cuando)
+/* Botón claro con borde, sobre el fondo de la portada. */
+const botonContorno = {
+  minHeight: 48, padding: '0 16px', borderRadius: 14, cursor: 'pointer',
+  background: 'transparent', color: TEXTO_CLARO, border: `1.5px solid ${TEXTO_CLARO}`,
+  fontSize: 15, fontWeight: 600, fontFamily: 'inherit',
+}
+
+/* Una fila de "Antes de ir": se muestra solo si hay dato. */
+function FilaDato({ label, children }) {
+  if (children == null || children === '') return null
   return (
-    <li style={{ borderTop: '1px solid rgba(20,24,51,0.12)' }}>
-      <button onClick={() => onAbrir(plan)} style={{
-        width: '100%', display: 'flex', gap: 16, padding: '14px 0', background: 'none', border: 'none',
-        cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: C.navy,
-      }}>
-        <span style={{ width: 84, flexShrink: 0, ...eyebrow(C.oliva), fontSize: 11, letterSpacing: '0.1em', lineHeight: 1.6 }}>
-          {dia}<br />{hora}
-        </span>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontFamily: FONT_DISPLAY, fontSize: 22, fontWeight: 600, lineHeight: 1.1 }}>
-            {plan.titulo}
-          </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 6, fontSize: 14, color: C.muted }}>
-            <span style={pillStyle(SALA_TONO[plan.sala] || 'rosa')}>{salaLabel(plan.sala)}</span>
-            {plan.barrio} · {ACCESO[plan.acceso]}
-            {reservado && <span style={{ color: C.oliva, fontWeight: 600 }}>· Cupo apartado ✓</span>}
-          </span>
-        </span>
-      </button>
-    </li>
+    <div style={{ display: 'grid', gridTemplateColumns: '112px 1fr', gap: 12, padding: '12px 0', borderTop: '1px solid rgba(20,24,51,0.10)' }}>
+      <dt style={{ fontSize: 14, fontWeight: 600, color: C.muted, lineHeight: 1.4 }}>{label}</dt>
+      <dd style={{ margin: 0, fontSize: 16, color: C.navy, lineHeight: 1.4 }}>{children}</dd>
+    </div>
   )
 }
 
-/* ── El plan abierto: hoja que sube desde abajo ── */
-function HojaPlan({ plan, reservado, ocupado, aviso, onCerrarAviso, onCerrar, onReservar, onLiberar, onReportar, onIrAdentro, onAyuda }) {
+/* ── El plan abierto: página completa ──
+   Arriba la portada grande y el fondo toma su color; debajo, lo que hace
+   falta para decidir y la hoja clara "Antes de ir". */
+function HojaPlan({ plan, reservado, ocupado, aviso, onCerrarAviso, onAviso, onCerrar, onReservar, onLiberar, onEscribir, onIrAdentro, onAyuda }) {
   const cerrarRef = useRef(null)
   const hojaRef = useRef(null)
   const reservarRef = useRef(null)
   const avisoRef = useRef(null)
   const [confirmandoLiberar, setConfirmandoLiberar] = useState(false)
+  const [masAbierto, setMasAbierto] = useState(false)
+  const [fondo, setFondo] = useState(FONDO_POR_DEFECTO)
+  const [direccion, setDireccion] = useState(null)
   useEffect(() => {
-    if (aviso) avisoRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    if (aviso) avisoRef.current?.scrollIntoView({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' })
   }, [aviso])
   useEffect(() => { cerrarRef.current?.focus() }, [])
   useTrampaFoco(hojaRef, true)
+  // La dirección exacta solo se pide (y Supabase solo la da) con cupo apartado.
+  useEffect(() => {
+    if (!reservado) return
+    let vigente = true
+    getDireccion(plan).then(d => { if (vigente) setDireccion(d) })
+    return () => { vigente = false }
+  }, [reservado, plan])
   const lleno = !reservado && sinCupos(plan)
   const inactivo = reservado || lleno || ocupado
+  const precio = textoPrecio(plan)
+  const enLinea = plan.modalidad === 'en-linea'
+  const ciudadLabel = CIUDADES.find(c => c.id === plan.ciudad)?.label
   // Al cerrar el aviso o la pregunta de liberar, el foco vuelve al botón del cupo.
   const cerrarAviso = () => {
     onCerrarAviso()
@@ -266,139 +315,208 @@ function HojaPlan({ plan, reservado, ocupado, aviso, onCerrarAviso, onCerrar, on
     return () => window.removeEventListener('keydown', alTeclear)
   }, [onCerrar])
 
+  const compartir = async () => {
+    const texto = `${plan.titulo}, ${cuandoVisible(plan)}. Un plan elegido por Ronda.`
+    const url = window.location.origin
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: plan.titulo, text: texto, url })
+        return
+      }
+      await navigator.clipboard.writeText(`${texto} ${url}`)
+      onAviso('Copiamos el plan para que lo compartas.')
+    } catch (e) {
+      if (e?.name !== 'AbortError') onAviso('Desde este navegador no se puede compartir. Copia el enlace de la página.')
+    }
+  }
+  const calendario = () => {
+    if (descargarCalendario(plan)) onAviso('Listo: ábrelo para agregarlo a tu calendario.')
+    else onAviso('Este plan todavía no tiene fecha para el calendario.')
+  }
+
   return (
-    <div onClick={onCerrar} style={{ position: 'fixed', inset: 0, zIndex: 300 }}>
+    <div onClick={onCerrar} style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(20,24,51,0.45)' }}>
       <section
         ref={hojaRef}
         role="dialog" aria-modal="true" aria-labelledby="plan-abierto-titulo"
         onClick={e => e.stopPropagation()}
         style={{
-          position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 0,
-          top: 'calc(env(safe-area-inset-top, 0px) + 100px)',
-          width: '100%', maxWidth: 600, background: C.hoja,
-          borderRadius: '24px 24px 0 0', boxShadow: '0 -12px 32px rgba(20,24,51,0.18)',
+          position: 'fixed', left: '50%', transform: 'translateX(-50%)', top: 0, bottom: 0,
+          width: '100%', maxWidth: 600, background: fondo, color: TEXTO_CLARO,
           overflowY: 'auto', overscrollBehavior: 'contain',
-          // Abajo, el espacio del botón de emergencia, que queda encima de la
-          // hoja: lo último sube por encima de él con el scroll.
-          padding: '12px 22px 0', paddingBottom: ESPACIO_FLOTANTES.unoConMenu,
+          display: 'flex', flexDirection: 'column',
         }}>
-        {/* Arriba, «Ayuda» (la misma del encabezado, que la hoja tapa) y
-            cerrar. «Ayuda» está dentro de la hoja: se llega con Tab y con el
-            lector de pantalla. */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', marginBottom: 10 }}>
-          {onAyuda ? (
-            <button type="button" onClick={onAyuda} style={{
-              justifySelf: 'start', minHeight: 44, padding: '0 10px', marginLeft: -10,
-              background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit',
-              fontSize: 16, fontWeight: 600, color: C.morado, textDecoration: 'underline', textUnderlineOffset: 2,
-            }}>{BOTON_AYUDA}</button>
-          ) : <span />}
-          <div aria-hidden="true" style={{ width: 40, height: 4, borderRadius: 2, background: 'rgba(20,24,51,0.2)' }} />
-          <button ref={cerrarRef} onClick={onCerrar} aria-label="Cerrar el plan" style={{
-            justifySelf: 'end',
-            width: 44, height: 44, border: 'none', background: 'none', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke={C.navy} strokeWidth="1.8" strokeLinecap="round" /></svg>
-          </button>
-        </div>
-
-        <div style={eyebrow(C.morado)}>{salaLabel(plan.sala)} · {plan.barrio}</div>
-        <h2 id="plan-abierto-titulo" style={{ margin: '10px 0 6px', fontFamily: FONT_DISPLAY, fontSize: 36, fontWeight: 600, lineHeight: 1.02, color: C.navy }}>
-          {plan.titulo}
-        </h2>
-        <div style={{ fontSize: 15, color: C.muted, marginBottom: 12 }}>
-          {cuandoVisible(plan)} · con {plan.anfitriona}{cuposVisibles(plan) ? ` · ${cuposVisibles(plan)}` : ''}
-        </div>
-        <Etiquetas plan={plan} />
-
-        <dl style={{ margin: '20px 0 0', borderTop: '1px solid rgba(20,24,51,0.14)' }}>
-          {[
-            ['Por qué está aquí', plan.cedula.porque],
-            ['Para quién es', plan.cedula.paraQuien],
-            ['Cómo llegas', plan.cedula.comoLlegas],
-          ].map(([label, texto]) => (
-            <div key={label} style={{ padding: '14px 0', borderBottom: '1px solid rgba(20,24,51,0.14)' }}>
-              <dt style={{ ...eyebrow(C.oliva), fontSize: 11 }}>{label}</dt>
-              <dd style={{ margin: '6px 0 0', fontFamily: FONT_DISPLAY, fontSize: 21, lineHeight: 1.3, color: C.navy }}>{texto}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <button onClick={onIrAdentro} style={{
-          width: '100%', display: 'flex', gap: 12, alignItems: 'center', marginTop: 18, padding: '14px 16px',
-          background: C.agua, color: C.navy, border: 'none', borderRadius: 14, cursor: 'pointer',
-          fontSize: 15, lineHeight: 1.4, textAlign: 'left', fontFamily: 'inherit',
-        }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7" fill="none" stroke={C.navy} strokeWidth="1.6" strokeLinecap="round" /></svg>
-          <span><b style={{ fontWeight: 600 }}>Antes de ir:</b> 2 minutos para llegar tranquila.</span>
-        </button>
-
-        {/* aria-disabled y no disabled: el foco no se pierde al apartar (rondas-15). */}
-        <button
-          ref={reservarRef}
-          onClick={() => !inactivo && onReservar(plan)}
-          aria-disabled={inactivo}
-          style={{
-            width: '100%', height: 52, marginTop: 18, border: 'none', borderRadius: 14,
-            background: reservado ? C.oliva : lleno ? C.border : C.morado,
-            color: lleno ? C.muted : '#FFFFFF',
-            fontSize: 16, fontWeight: 600, letterSpacing: '0.03em', fontFamily: 'inherit',
-            cursor: inactivo ? 'default' : 'pointer',
-          }}>
-          {reservado ? 'Tu cupo está apartado ✓'
-            : lleno ? 'Cupos llenos'
-            : ocupado ? 'Apartando…'
-            : 'Apartar mi cupo'}
-        </button>
-        {/* El aviso de la reserva va debajo del botón: no lo tapa (rondas-4) ni
-            lo empuja fuera de la vista mientras tiene el foco; al aparecer se
-            trae a la vista dentro de la hoja. */}
-        <div ref={avisoRef} role="status" aria-live="polite" style={{ scrollMarginBottom: 16 }}>
-          {aviso && <div style={{ marginTop: 12 }}><TarjetaAviso texto={aviso} onCerrar={cerrarAviso} /></div>}
-        </div>
-        {/* "Ya no puedo ir": se puede liberar el cupo, con una pregunta antes (rondas-9). */}
-        {reservado && !confirmandoLiberar && (
-          <button onClick={() => setConfirmandoLiberar(true)} style={{
-            display: 'block', margin: '6px auto 0', minHeight: 44, padding: '0 12px', background: 'none', border: 'none',
-            cursor: 'pointer', fontSize: 15, fontWeight: 500, color: C.muted, fontFamily: 'inherit',
-            textDecoration: 'underline', textUnderlineOffset: 2,
-          }}>
-            Ya no puedo ir · liberar mi cupo
-          </button>
-        )}
-        {reservado && confirmandoLiberar && (
-          <div role="group" aria-labelledby="liberar-pregunta" style={{
-            marginTop: 10, padding: 16, borderRadius: 14, background: C.card, border: `1px solid ${C.border}`,
-          }}>
-            <div id="liberar-pregunta" style={{ fontSize: 15, color: C.navy, lineHeight: 1.45 }}>
-              ¿Liberas tu cupo? Queda libre para otra persona.
-            </div>
-            <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-              <button autoFocus onClick={() => terminarLiberar(false)} disabled={ocupado} style={{
-                flex: 1, minHeight: 48, borderRadius: 14, border: `1px solid ${C.border}`,
-                background: 'transparent', color: C.muted, fontSize: 15, fontWeight: 600,
-                fontFamily: 'inherit', cursor: 'pointer',
-              }}>No, lo mantengo</button>
-              <button onClick={() => terminarLiberar(true)} disabled={ocupado} style={{
-                flex: 1, minHeight: 48, borderRadius: 14, border: 'none',
-                background: C.morado, color: '#FFFFFF', fontSize: 15, fontWeight: 600,
-                fontFamily: 'inherit', cursor: ocupado ? 'default' : 'pointer',
-              }}>{ocupado ? 'Liberando…' : 'Sí, liberar'}</button>
-            </div>
+        <div style={{ padding: 'calc(env(safe-area-inset-top, 0px) + 8px) 20px 0' }}>
+          {/* Arriba, «Ayuda» (la misma del encabezado, que la página tapa) y cerrar. */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            {onAyuda ? (
+              <button type="button" onClick={onAyuda} style={{
+                minHeight: 44, padding: '0 10px', marginLeft: -10,
+                background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+                fontSize: 16, fontWeight: 600, color: TEXTO_CLARO, textDecoration: 'underline', textUnderlineOffset: 2,
+              }}>{BOTON_AYUDA}</button>
+            ) : <span />}
+            <button ref={cerrarRef} onClick={onCerrar} aria-label="Cerrar el plan" style={{
+              width: 44, height: 44, marginRight: -8, border: 'none', background: 'none', cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke={TEXTO_CLARO} strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </button>
           </div>
-        )}
-        <button onClick={() => onReportar(plan)} style={{
-          display: 'block', margin: '10px auto 0', padding: 12, background: 'none', border: 'none',
-          cursor: 'pointer', fontSize: 15, fontWeight: 500, color: C.morado, fontFamily: 'inherit',
+
+          <PortadaPlan plan={plan} grande etiqueta={salaLabel(plan.sala)} fecha={fechaAfiche(plan)} onFondo={setFondo} />
+
+          <h2 id="plan-abierto-titulo" style={{ margin: '14px 0 8px', fontFamily: FONT_DISPLAY, fontSize: 38, fontWeight: 600, lineHeight: 1.02, color: TEXTO_CLARO }}>
+            {plan.titulo}
+          </h2>
+          <div style={{ fontSize: 17, lineHeight: 1.4, color: TEXTO_CLARO }}>
+            {cuandoVisible(plan)}{textoDuracion(plan.duracion_min) ? ` · ${textoDuracion(plan.duracion_min)}` : ''}
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
+            {precio && <span style={pillPrecio}>{precio}</span>}
+            <span style={pillStyle('verde')}>✓ Organizadora verificada · nivel {plan.verificacion}</span>
+            {enLinea && <span style={pillStyle('agua')}>{MODALIDAD['en-linea']}</span>}
+            {plan.ejemplo && (
+              <span style={{ fontSize: 12, fontWeight: 600, borderRadius: 10, padding: '3px 10px', border: `1px solid ${TEXTO_CLARO}`, color: TEXTO_CLARO }}>Ejemplo</span>
+            )}
+          </div>
+
+          {/* Tres acciones, en este orden. aria-disabled y no disabled: el
+              foco no se pierde al apartar (rondas-15). */}
+          <button
+            ref={reservarRef}
+            onClick={() => !inactivo && onReservar(plan)}
+            aria-disabled={inactivo}
+            style={{
+              width: '100%', minHeight: 52, marginTop: 18, border: 'none', borderRadius: 14,
+              background: lleno ? 'rgba(247,241,247,0.75)' : '#FFFFFF',
+              color: reservado ? C.olivaOscura : lleno ? C.muted : C.morado,
+              fontSize: 17, fontWeight: 600, letterSpacing: '0.02em', fontFamily: 'inherit',
+              cursor: inactivo ? 'default' : 'pointer',
+            }}>
+            {reservado ? 'Tu cupo está apartado ✓'
+              : lleno ? 'Cupos llenos'
+              : ocupado ? 'Apartando…'
+              : 'Apartar mi cupo'}
+          </button>
+          <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
+            <button onClick={() => onEscribir(plan)} style={{ ...botonContorno, flex: 1 }}>
+              Escribirle al equipo de Ronda
+            </button>
+            <button onClick={() => setMasAbierto(v => !v)} aria-expanded={masAbierto} aria-controls="plan-mas" style={{ ...botonContorno, minWidth: 76 }}>
+              Más
+            </button>
+          </div>
+          {masAbierto && (
+            <div id="plan-mas" role="group" aria-label="Más opciones" style={{ display: 'flex', gap: 10, marginTop: 10 }}>
+              <button onClick={compartir} style={{ ...botonContorno, flex: 1 }}>Compartir</button>
+              <button onClick={calendario} style={{ ...botonContorno, flex: 1 }}>Agregar al calendario</button>
+            </div>
+          )}
+          {/* El aviso va debajo de las acciones: no las tapa (rondas-4). */}
+          <div ref={avisoRef} role="status" aria-live="polite" style={{ scrollMarginBottom: 16 }}>
+            {aviso && <div style={{ marginTop: 12 }}><TarjetaAviso texto={aviso} onCerrar={cerrarAviso} /></div>}
+          </div>
+          {/* "Ya no puedo ir": se libera el cupo, con una pregunta antes (rondas-9). */}
+          {reservado && !confirmandoLiberar && (
+            <button onClick={() => setConfirmandoLiberar(true)} style={{
+              display: 'block', margin: '6px auto 0', minHeight: 44, padding: '0 12px', background: 'none', border: 'none',
+              cursor: 'pointer', fontSize: 15, fontWeight: 500, color: TEXTO_CLARO, fontFamily: 'inherit',
+              textDecoration: 'underline', textUnderlineOffset: 2,
+            }}>
+              Ya no puedo ir · liberar mi cupo
+            </button>
+          )}
+          {reservado && confirmandoLiberar && (
+            <div role="group" aria-labelledby="liberar-pregunta" style={{
+              marginTop: 10, padding: 16, borderRadius: 14, background: C.card, border: `1px solid ${C.border}`,
+            }}>
+              <div id="liberar-pregunta" style={{ fontSize: 15, color: C.navy, lineHeight: 1.45 }}>
+                ¿Liberas tu cupo? Queda libre para otra persona.
+              </div>
+              <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+                <button autoFocus onClick={() => terminarLiberar(false)} disabled={ocupado} style={{
+                  flex: 1, minHeight: 48, borderRadius: 14, border: `1px solid ${C.border}`,
+                  background: 'transparent', color: C.muted, fontSize: 15, fontWeight: 600,
+                  fontFamily: 'inherit', cursor: 'pointer',
+                }}>No, lo mantengo</button>
+                <button onClick={() => terminarLiberar(true)} disabled={ocupado} style={{
+                  flex: 1, minHeight: 48, borderRadius: 14, border: 'none',
+                  background: C.morado, color: '#FFFFFF', fontSize: 15, fontWeight: 600,
+                  fontFamily: 'inherit', cursor: ocupado ? 'default' : 'pointer',
+                }}>{ocupado ? 'Liberando…' : 'Sí, liberar'}</button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* ── Antes de ir ── Lo más importante de la página: a la vista,
+            sin botón de por medio. La hoja clara llena el alto que queda. */}
+        <div style={{
+          flex: 1, marginTop: 22, background: C.hoja, color: C.navy, borderRadius: '24px 24px 0 0',
+          padding: '22px 20px 0', paddingBottom: ESPACIO_FLOTANTES.unoConMenu,
         }}>
-          Cuéntanos algo sobre este plan
-        </button>
+          <section aria-labelledby="antes-de-ir">
+            <h3 id="antes-de-ir" style={{ margin: '0 0 8px', fontFamily: FONT_DISPLAY, fontSize: 28, fontWeight: 600, color: C.navy }}>
+              Antes de ir
+            </h3>
+            <dl style={{ margin: 0 }}>
+              <FilaDato label="Cuántas van">{textoGrupo(plan)}</FilaDato>
+              <FilaDato label="Ruido">{RUIDO[plan.nivel_ruido]}</FilaDato>
+              <FilaDato label="Cuánto dura">{textoDuracion(plan.duracion_min)}</FilaDato>
+              <FilaDato label="Quién te recibe">{plan.quien_recibe || plan.anfitriona}</FilaDato>
+              <FilaDato label="Sin hablar">{textoSinHablar(plan.sin_hablar)}</FilaDato>
+              <FilaDato label="Para quién">{textoAcceso(plan.acceso)}</FilaDato>
+              <FilaDato label="Qué incluye">{plan.incluye}</FilaDato>
+            </dl>
+            <button onClick={onIrAdentro} style={{
+              width: '100%', display: 'flex', gap: 12, alignItems: 'center', marginTop: 8, padding: '14px 16px', minHeight: 48,
+              background: C.agua, color: C.navy, border: 'none', borderRadius: 14, cursor: 'pointer',
+              fontSize: 15, lineHeight: 1.4, textAlign: 'left', fontFamily: 'inherit',
+            }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7" fill="none" stroke={C.navy} strokeWidth="1.6" strokeLinecap="round" /></svg>
+              <span>Respira 2 minutos antes de salir</span>
+            </button>
+          </section>
+
+          {/* Ubicación: la zona para todas; la dirección exacta, solo con cupo. */}
+          <section aria-labelledby="plan-donde" style={{ marginTop: 22 }}>
+            <h3 id="plan-donde" style={{ margin: '0 0 6px', fontFamily: FONT_DISPLAY, fontSize: 24, fontWeight: 600, color: C.navy }}>Dónde</h3>
+            <div style={{ fontSize: 17, fontWeight: 600, color: C.navy }}>
+              {enLinea ? 'En línea' : [zonaDe(plan), ciudadLabel].filter(Boolean).join(', ')}
+            </div>
+            {reservado && direccion ? (
+              <div style={{ marginTop: 6, fontSize: 16, color: C.navy, lineHeight: 1.45 }}>
+                {direccion.direccion}
+                {direccion.indicaciones && <div style={{ color: C.muted, marginTop: 4 }}>{direccion.indicaciones}</div>}
+              </div>
+            ) : (
+              <div style={{ marginTop: 4, fontSize: 15, color: C.muted, lineHeight: 1.45 }}>
+                {reservado
+                  ? (enLinea ? 'El enlace te llega antes del plan.' : 'La dirección te llega antes del plan.')
+                  : (enLinea ? 'El enlace te llega cuando apartes tu cupo' : 'La dirección te llega cuando apartes tu cupo')}
+              </div>
+            )}
+          </section>
+
+          {/* Por qué Ronda lo eligió. */}
+          <dl style={{ margin: '22px 0 0' }}>
+            {[
+              ['Por qué está aquí', plan.cedula.porque],
+              ['Para quién es', plan.cedula.paraQuien],
+              ['Cómo llegas', plan.cedula.comoLlegas],
+            ].map(([label, texto]) => (
+              <div key={label} style={{ padding: '14px 0', borderTop: '1px solid rgba(20,24,51,0.12)' }}>
+                <dt style={{ ...eyebrow(C.oliva), fontSize: 11 }}>{label}</dt>
+                <dd style={{ margin: '6px 0 0', fontFamily: FONT_DISPLAY, fontSize: 21, lineHeight: 1.3, color: C.navy }}>{texto}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
     </div>
   )
 }
-
 export default function RondasView({ user, onIrAdentro, filtro: filtroDeApp, onFiltro, onHojaAbierta, onAyuda }) {
   // La ciudad elegida se recuerda al recargar y al volver de Adentro (rondas-12).
   const [ciudad, setCiudad] = useState(() => ciudadValida(load(CIUDAD_KEY, CIUDAD_POR_DEFECTO)))
@@ -626,7 +744,7 @@ export default function RondasView({ user, onIrAdentro, filtro: filtroDeApp, onF
         <div style={{ fontSize: 16, color: C.muted }}>Buscando lo que vale la pena…</div>
       )}
 
-      {!cargando && destacado && <PlanDestacado plan={destacado} reservado={reservas.includes(destacado.id)} onAbrir={abrir} />}
+      {!cargando && destacado && <TarjetaPlan plan={destacado} reservado={reservas.includes(destacado.id)} onAbrir={abrir} />}
 
       {/* Desliza de lado en el celular; con ratón los filtros bajan de línea (index.css, rondas-17). */}
       <nav ref={salasRef} aria-label="Salas" className="fila-filtros" style={{ paddingBottom: 2 }}>
@@ -645,9 +763,11 @@ export default function RondasView({ user, onIrAdentro, filtro: filtroDeApp, onF
       </nav>
 
       {!cargando && resto.length > 0 && (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 14, rowGap: 26 }}>
           {resto.map(plan => (
-            <FilaPlan key={plan.id} plan={plan} reservado={reservas.includes(plan.id)} onAbrir={abrir} />
+            <li key={plan.id}>
+              <TarjetaPlan plan={plan} compacta reservado={reservas.includes(plan.id)} onAbrir={abrir} />
+            </li>
           ))}
         </ul>
       )}
@@ -689,7 +809,8 @@ export default function RondasView({ user, onIrAdentro, filtro: filtroDeApp, onF
           onCerrar={cerrar}
           onReservar={reservar}
           onLiberar={liberar}
-          onReportar={(p) => { setTextoReporte(''); setErrorReporte(null); setReportando(p); setAbierto(null) }}
+          onAviso={setAviso}
+          onEscribir={(p) => { setTextoReporte(''); setErrorReporte(null); setReportando(p); setAbierto(null) }}
           onIrAdentro={() => onIrAdentro?.()}
           onAyuda={onAyuda}
         />
@@ -725,11 +846,11 @@ export default function RondasView({ user, onIrAdentro, filtro: filtroDeApp, onF
           position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(20,24,51,0.45)',
           display: 'flex', padding: 20, overflowY: 'auto', overscrollBehavior: 'contain',
         }}>
-          <div ref={dialogoRef} role="dialog" aria-modal="true" aria-label="Cuéntanos algo sobre este plan" onClick={e => e.stopPropagation()} style={{
+          <div ref={dialogoRef} role="dialog" aria-modal="true" aria-labelledby="escribir-equipo-titulo" onClick={e => e.stopPropagation()} style={{
             background: C.hoja, borderRadius: 24, padding: 24, width: '100%', maxWidth: 420, margin: 'auto',
           }}>
-            <div style={{ fontFamily: FONT_DISPLAY, fontSize: 26, fontWeight: 600, color: C.navy }}>
-              Cuéntanos algo sobre este plan
+            <div id="escribir-equipo-titulo" style={{ fontFamily: FONT_DISPLAY, fontSize: 26, fontWeight: 600, color: C.navy }}>
+              Escríbele al equipo de Ronda
             </div>
             <div style={{ fontSize: 15, color: C.muted, marginTop: 6, lineHeight: 1.45 }}>
               Sobre: {reportando.titulo}. Lo lee solo la persona de Ronda que revisa los planes, para cuidarte a ti y a las demás. Contarnos algo de tu salud o de tu intimidad es opcional. Si lo cuentas, al tocar «Enviar» autorizas que lo usemos solo para atender este caso, como explica la <EnlacePolitica />.

@@ -25,6 +25,16 @@ const fromRow = (r) => ({
   cupos: r.cupos,
   // Cuántos quedan, si se sabe (rondas-10). null: solo se conoce el aforo.
   restantes: null,
+  // Portada y "Antes de ir" (src/sql/plan-portada.sql). Mientras esas
+  // columnas no existan, llegan undefined y la página se arma sin ellas.
+  portada_url: r.portada_url || null,
+  precio_cop: r.precio_cop ?? null,
+  zona: r.zona || r.barrio,
+  nivel_ruido: r.nivel_ruido || null,
+  duracion_min: r.duracion_min ?? null,
+  quien_recibe: r.quien_recibe || null,
+  sin_hablar: r.sin_hablar ?? null,
+  incluye: r.incluye || null,
   cedula: {
     porque: r.cedula_porque,
     paraQuien: r.cedula_para_quien,
@@ -77,6 +87,33 @@ async function conCuposRestantes(planes, ciudad) {
     return planes.map(p => (p.cupos == null ? p : { ...p, restantes: Math.max(0, p.cupos - (ocupados.get(p.id) || 0)) }))
   } catch {
     return planes
+  }
+}
+
+/* La próxima vez que ocurre un plan de ejemplo (solo trae 'cuando'),
+   para el archivo de calendario. */
+export function proximaFecha(cuando, ahora = new Date()) {
+  const min = minutosHasta(cuando, ahora)
+  if (!Number.isFinite(min)) return null
+  const d = new Date(ahora.getTime() + min * 60 * 1000)
+  d.setSeconds(0, 0)
+  return d
+}
+
+/* La dirección exacta: solo la devuelve Supabase si ella ya tiene su cupo
+   (RLS de planes_direccion). Si la tabla no existe todavía, o es un
+   ejemplo, no hay dirección y la página dice que le llega antes del plan. */
+export async function getDireccion(plan) {
+  if (!supabase || plan.ejemplo) return null
+  try {
+    const { data, error } = await supabase
+      .from('planes_direccion')
+      .select('direccion, indicaciones')
+      .eq('plan_id', plan.id)
+      .maybeSingle()
+    return error ? null : data
+  } catch {
+    return null
   }
 }
 

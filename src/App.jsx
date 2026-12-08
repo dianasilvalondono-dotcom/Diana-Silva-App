@@ -11,6 +11,7 @@ import { ESPACIO_FLOTANTES } from './constants/flotantes'
 import HistoriaView from './components/views/HistoriaView'
 import DiarioView from './components/views/DiarioView'
 import RondasView from './components/views/RondasView'
+import InicioView from './components/views/InicioView'
 import { TEMPORADA, temporadaVigente, mesTemporada, CIUDAD_KEY, CIUDAD_POR_DEFECTO, ciudadValida } from './constants/curaduria'
 import { borrarReportesViejos } from './lib/curaduria'
 import {
@@ -207,7 +208,7 @@ function BloqueRondaPlus({ tope = TOPE_IA_DIARIO, style }) {
 function Paywall({ feature, tope, onCta, onAyuda }) {
   return (
     <div style={{
-      padding: 24, background: `linear-gradient(135deg, ${C.rose}08, ${C.gold}08)`,
+      padding: 24, background: `${C.rose}08`,
       borderRadius: 20, border: `1.5px solid ${C.roseLight}`,
     }}>
       <h2 id="muro-ronda-plus" tabIndex={-1} style={{ margin: '0 0 14px', fontSize: 22, fontWeight: 700, color: C.text, fontFamily: FONT, textAlign: 'center', outline: 'none' }}>
@@ -216,7 +217,7 @@ function Paywall({ feature, tope, onCta, onAyuda }) {
       <BloqueRondaPlus tope={tope} />
       <button type="button" onClick={() => { track('paywall_cta_clicked', { feature }); onCta?.() }} style={{
         width: '100%', marginTop: 20, padding: '14px 20px', minHeight: 48, borderRadius: 14, border: 'none',
-        background: `linear-gradient(135deg, ${C.gold}, #141833)`, color: 'white',
+        background: C.morado, color: 'white',
         fontSize: 18, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
         boxShadow: '0 4px 16px rgba(114,109,45,0.3)',
       }}>
@@ -322,17 +323,16 @@ const datosDeOtraCuenta = (id) => guardadoEstaBloqueado() || (!!duenaLocal() && 
 /*                   APP                       */
 /* ═══════════════════════════════════════════ */
 
-/* ── La puerta que se abre sola ──
-   En la mañana y en la noche (madrugada incluida), Ronda abre en Adentro
-   (tus rituales); en la tarde, en Afuera. Las franjas salen de
-   franjaDelDia (helpers.js). La usuaria puede fijar una puerta desde
-   "Cambiar"; se guarda en este dispositivo. */
+/* ── Dónde abre Ronda ──
+   Por defecto, en Inicio: las tres puertas (Afuera, Adentro, Juntas). La
+   hora ya no decide por ella: marca la puerta del momento con un sello
+   (InicioView). La usuaria puede fijar una sección desde Perfil o desde
+   "Cambiar"; se guarda en este dispositivo ('auto' es Inicio). */
 const PUERTA_KEY = 'ronda_puerta'
 function puertaInicial() {
   const fija = load(PUERTA_KEY, 'auto')
   if (['rondas', 'ahora', 'juntas'].includes(fija)) return { view: fija, motivo: 'elegida' }
-  const franja = franjaDelDia()
-  return { view: franja === 'tarde' ? 'rondas' : 'ahora', motivo: franja }
+  return { view: 'inicio', motivo: null }
 }
 
 function App() {
@@ -579,7 +579,7 @@ function App() {
   const avisoFundadora = (featureKey) => foundingToast?.key === featureKey && (
     <div style={{
       flexShrink: 0, marginBottom: 12,
-      background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`,
+      background: C.morado,
       borderRadius: 18, padding: '8px 4px 10px 18px', color: 'white',
       display: 'flex', alignItems: 'flex-start', gap: 10,
     }}>
@@ -1836,7 +1836,7 @@ function App() {
   }, [showPanic])
 
   const PUERTAS = [
-    { id: 'auto', label: 'Según mi momento' },
+    { id: 'auto', label: 'Inicio' },
     { id: 'rondas', label: 'Afuera' },
     { id: 'ahora', label: 'Adentro' },
     { id: 'juntas', label: 'Juntas' },
@@ -1846,11 +1846,12 @@ function App() {
     try { save(PUERTA_KEY, id) } catch { /* sin almacenamiento: vale solo por hoy */ }
     setPuertaGuardada(id)
     const elegida = PUERTAS.find(op => op.id === id)
-    if (navegar && id !== 'auto' && id !== view) openModule(id)
+    const destino = id === 'auto' ? 'inicio' : id
+    if (navegar && destino !== view) openModule(destino)
     setEligiendoPuerta(false)
     setMotivoPuerta(null)
     setAvisoPuerta(id === 'auto'
-      ? 'Listo. Ronda abrirá según tu momento del día.'
+      ? 'Listo. Ronda abrirá en el inicio.'
       : `Listo. Ronda abrirá en ${elegida?.label || 'esa sección'}.`)
     // El aviso se va solo para no tapar la línea del telón.
     clearTimeout(avisoPuertaTimerRef.current)
@@ -1860,7 +1861,7 @@ function App() {
 
   /* ── Logo ── */
   const logo = (
-    <button onClick={() => openModule('rondas')} aria-label="Ronda: ir a Afuera" style={{ display: 'flex', alignItems: 'center', gap: 9, background: 'none', border: 'none', cursor: 'pointer', padding: 0, minHeight: 44 }}>
+    <button onClick={() => openModule('inicio')} aria-label="Ronda: ir al inicio" style={{ display: 'flex', alignItems: 'center', gap: 9, background: 'none', border: 'none', cursor: 'pointer', padding: 0, minHeight: 44 }}>
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="9.5" fill="none" stroke={C.orquidea} strokeWidth="2" />
         <circle cx="12" cy="12" r="3.5" fill={C.agua} />
@@ -1889,6 +1890,7 @@ function App() {
     // La temporada solo mientras está vigente; después, el texto general (rondas-22).
     if (view === 'rondas') return <div style={estiloTelon}>{temporadaVigente() ? `${mesTemporada()} · ${TEMPORADA.nombre}` : 'Tu ciudad'}</div>
     if (view === 'juntas') return <div style={estiloTelon}>Tu gente</div>
+    if (view === 'inicio') return <div style={estiloTelon}>{getGreeting()}</div>
     if (view === 'perfil') return <div style={estiloTelon}>Tu perfil</div>
     // Al volver, el foco pasa al acceso de la herramienta que se cerró (y se
     // trae a la vista); si no hay, al título de Adentro. Si no, se perdía en <body>.
@@ -2907,7 +2909,7 @@ function App() {
         </div>
         {PROGRAMAS_PREMIUM.map(prog => (
           <div key={prog.id} style={{
-            background: `linear-gradient(135deg, ${C.cream}, #EEF3F9)`, borderRadius: 20, padding: 22,
+            background: C.cream, borderRadius: 20, padding: 22,
             border: `2px solid ${C.gold}40`, boxShadow: '0 4px 16px rgba(114,109,45,0.15)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -2988,7 +2990,7 @@ function App() {
                 })
               }} style={{
                 width: '100%', padding: '14px 24px', borderRadius: 14, border: 'none',
-                background: `linear-gradient(135deg, ${C.gold}, #91946E)`,
+                background: C.gold,
                 color: 'white', fontSize: 20, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit',
                 boxShadow: '0 4px 16px rgba(114,109,45,0.35)', letterSpacing: '0.02em',
               }}>
@@ -3792,7 +3794,7 @@ function App() {
           {post.replies && post.replies.length > 0 && post.replies.map((reply, ri) => (
             <div key={ri} style={{
               marginTop: 14, padding: 16, borderRadius: 14,
-              background: 'linear-gradient(135deg, #EEF3F9, #F3EAF540)',
+              background: '#EEF3F9',
               border: `1px solid ${C.roseLight}`,
             }}>
               {/* Professional header */}
@@ -4254,7 +4256,7 @@ function App() {
                 {msg.connect && (
                   <button onClick={() => preguntarEnComunidad(msg.connect)} style={{
                     marginTop: 10, padding: '10px 16px', borderRadius: 20, border: 'none', cursor: 'pointer',
-                    background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, color: 'white',
+                    background: C.morado, color: 'white',
                     fontSize: 17, fontWeight: 700, fontFamily: 'inherit', width: '100%',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   }}>
@@ -4322,7 +4324,7 @@ function App() {
           />
           <button onClick={sendChatMessage} disabled={!chatInput.trim() || chatLoading} aria-label="Enviar mensaje" style={{
             width: 48, height: 48, borderRadius: '50%', border: 'none', cursor: 'pointer',
-            background: chatInput.trim() ? `linear-gradient(135deg, ${C.teal}, ${C.tealDark})` : C.border,
+            background: chatInput.trim() ? C.teal : C.border,
             color: 'white', fontSize: 22, fontWeight: 700, fontFamily: 'inherit',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}><span aria-hidden="true">↑</span></button>
@@ -4404,7 +4406,7 @@ function App() {
               )}
               <div ref={aiAccionesRef} style={{ display: 'flex', gap: 10 }}>
                 <button onClick={() => { setAiStep(0); setAiGoal(''); setAiContext(''); setAiCrisis(false); setAiAviso('') }} style={{ flex: 1, padding: '12px', borderRadius: 14, border: `1.5px solid ${C.border}`, background: C.card, color: C.muted, fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>← Atrás</button>
-                <button onClick={generateAiProgram} style={{ flex: 2, padding: '12px', borderRadius: 14, border: 'none', background: `linear-gradient(135deg, ${C.rose}, ${C.roseDark})`, color: 'white', fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Crear mi programa</button>
+                <button onClick={generateAiProgram} style={{ flex: 2, padding: '12px', borderRadius: 14, border: 'none', background: C.rose, color: 'white', fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Crear mi programa</button>
               </div>
             </div>
           )}
@@ -4439,7 +4441,7 @@ function App() {
               {!aiSaved ? (
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button onClick={resetAiAgent} style={{ flex: 1, padding: '12px', borderRadius: 14, border: `1.5px solid ${C.border}`, background: C.card, color: C.muted, fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Otro</button>
-                  <button onClick={saveAiProgram} style={{ flex: 2, padding: '12px', borderRadius: 14, border: 'none', background: `linear-gradient(135deg, ${C.gold}, ${C.tealDark})`, color: 'white', fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Guardar y empezar</button>
+                  <button onClick={saveAiProgram} style={{ flex: 2, padding: '12px', borderRadius: 14, border: 'none', background: C.morado, color: 'white', fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Guardar y empezar</button>
                 </div>
               ) : (
                 <div ref={aiGuardadoRef} role="status" style={{ textAlign: 'center', padding: 16, background: `${C.teal}10`, borderRadius: 14 }}>
@@ -4532,14 +4534,14 @@ function App() {
       {/* Notificaciones — OneSignal */}
       {(oneSignal.status === 'idle' || oneSignal.status === 'error' || activandoPush) && (
         <div style={{
-          background: `linear-gradient(135deg, ${C.cream}, #E3E5D3)`,
+          background: C.cream,
           borderRadius: 16, padding: 18,
           border: `1px solid ${C.teal}30`,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
             <div style={{
               width: 44, height: 44, borderRadius: '50%', flexShrink: 0,
-              background: `linear-gradient(135deg, ${C.teal}, #141833)`,
+              background: C.teal,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 22,
             }}>🔔</div>
@@ -4636,7 +4638,7 @@ function App() {
         {/* Badge especial founding member */}
         {fundadoraFecha && (
           <div style={{
-            background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`,
+            background: C.morado,
             borderRadius: 14, padding: '14px 16px', marginBottom: 14,
             color: 'white',
           }}>
@@ -4818,8 +4820,7 @@ function App() {
 
   /* ── Onboarding ──
      Estos 4 pasos la dejan lista para Adentro, y al terminar la app abre
-     ahí (lo que promete el último paso). Afuera y Juntas quedan en el menú,
-     sin presentaciones aparte. */
+     en Inicio, con las tres puertas (lo que promete el último paso). */
   const finishOnboarding = () => {
     if (onboardName.trim()) {
       setProfile(prev => ({ ...prev, name: onboardName.trim() }))
@@ -4842,7 +4843,8 @@ function App() {
     setCheckinPospuesto(true)
     setOnboarded(true)
     save('ronda-onboarded', true)
-    openModule('ahora')
+    // Termina en Inicio: las tres puertas (dic 2026).
+    openModule('inicio')
     track('onboarding_completed', {
       added_name: !!onboardName.trim(),
       habits_chosen: onboardHabits.length,
@@ -4964,14 +4966,13 @@ function App() {
       </div>
     </>),
 
-    /* Paso 3 — Adentro, donde aterriza al terminar. Afuera y Juntas
-       quedan en el menú de abajo. */
+    /* Paso 3: qué hay en Adentro. Al terminar aterriza en Inicio. */
     onboardStepShell(3, <>
       <div style={{ width: 56, height: 56, borderRadius: '50%', border: `3px solid ${C.gold}`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
         <div style={{ width: 18, height: 18, borderRadius: '50%', background: C.gold }} />
       </div>
       <h1 style={{ fontSize: 24, fontWeight: 700, color: C.text, fontFamily: FONT, margin: '0 0 10px' }}>
-        Empecemos por Adentro
+        Esto es Adentro
       </h1>
       <div style={{ fontSize: 16, color: C.muted, marginBottom: 26, maxWidth: 310, lineHeight: 1.6 }}>
         Es tu pantalla del día: tus hábitos, tu rutina, tu diario y tus rutas.
@@ -4995,7 +4996,7 @@ function App() {
         ))}
       </div>
       <div style={{ fontSize: 14, color: C.subtle, marginTop: 20, maxWidth: 300, lineHeight: 1.6 }}>
-        Afuera y Juntas te esperan abajo.
+        Al terminar llegas al inicio: desde ahí entras a Afuera, Adentro y Juntas.
       </div>
       {/* "Comenzar mi Ronda" va en la barra de abajo, junto a Atrás: así
           siempre se ve y nada se le encima (bienvenida-2, bienvenida-7). */}
@@ -5027,10 +5028,10 @@ function App() {
     <div ref={panicRef} role="dialog" aria-modal="true" aria-label={panicOrigen === 'pausa' ? 'Pausa' : 'Ayuda'} style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
       background: panicScreen === 'breathe'
-        ? (breathePhase === 'inhale' ? 'linear-gradient(180deg, #141833, #141833)'
-          : breathePhase === 'hold' ? 'linear-gradient(180deg, #141833, #141833)'
-          : 'linear-gradient(180deg, #1A202C, #2D3748)')
-        : 'linear-gradient(180deg, #141833 0%, #592147 100%)',
+        ? (breathePhase === 'inhale' ? '#141833'
+          : breathePhase === 'hold' ? '#141833'
+          : '#1A202C')
+        : '#141833',
       zIndex: 1000, display: 'flex', flexDirection: 'column',
       animation: 'fadeIn 0.3s ease',
       overflowY: 'auto', WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain',
@@ -5134,10 +5135,10 @@ function App() {
               height: breathePhase === 'inhale' ? 200 : breathePhase === 'hold' ? 200 : 120,
               borderRadius: '50%',
               background: breathePhase === 'inhale'
-                ? 'radial-gradient(circle, rgba(191,213,235,0.45), rgba(191,213,235,0.08))'
+                ? 'rgba(191,213,235,0.28)'
                 : breathePhase === 'hold'
-                ? 'radial-gradient(circle, rgba(145,148,110,0.6), rgba(145,148,110,0.1))'
-                : 'radial-gradient(circle, rgba(214,191,221,0.45), rgba(214,191,221,0.08))',
+                ? 'rgba(145,148,110,0.38)'
+                : 'rgba(214,191,221,0.28)',
               transition: 'all 1.5s ease-in-out',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               marginBottom: 32,
@@ -5291,7 +5292,7 @@ function App() {
             }}>
               <div style={{
                 minWidth: 28, height: 28, borderRadius: '50%',
-                background: 'linear-gradient(135deg, #592147, #726D2D)',
+                background: '#592147',
                 color: 'white', fontSize: 19, fontWeight: 800,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>{step.num}</div>
@@ -5463,7 +5464,7 @@ function App() {
                 (antes se partía en dos y la barra crecía). */}
             <button onClick={ultimoPaso ? finishOnboarding : () => irAPasoOnboard(onboardStep + 1)} style={{
               padding: ultimoPaso ? '12px 16px' : '12px 32px', borderRadius: 25, border: 'none',
-              background: ultimoPaso ? `linear-gradient(135deg, ${C.teal}, ${C.tealDark})` : `${C.teal}`,
+              background: ultimoPaso ? C.teal : `${C.teal}`,
               color: 'white', fontSize: ultimoPaso ? 'clamp(16px, 5vw, 18px)' : 19, fontWeight: 800, whiteSpace: 'nowrap',
               cursor: 'pointer', fontFamily: 'inherit',
               boxShadow: '0 4px 12px rgba(20,24,51,0.3)',
@@ -5541,7 +5542,7 @@ function App() {
         {/* CTA — Comenzar mi día — VISIBLE RIGHT AWAY */}
         <button onClick={completeMorningCheckin} style={{
           width: '100%', padding: 16, borderRadius: 16, border: 'none',
-          background: `linear-gradient(135deg, ${C.gold}, ${C.goldDark})`,
+          background: C.gold,
           color: 'white', fontSize: 19, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit',
           boxShadow: '0 6px 20px rgba(114,109,45,0.35)', letterSpacing: '0.02em', marginBottom: 16,
         }}>
@@ -5700,7 +5701,7 @@ function App() {
 
         <button onClick={completeNightCheckin} style={{
           marginTop: 16, width: '100%', padding: 16, borderRadius: 16, border: 'none',
-          background: `linear-gradient(135deg, ${C.roseDark}, ${C.rose})`,
+          background: C.rose,
           color: 'white', fontSize: 19, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit',
           boxShadow: '0 6px 20px rgba(62,22,49,0.35)', letterSpacing: '0.02em',
         }}>
@@ -5757,6 +5758,10 @@ function App() {
         // solo está el corazón, y el final queda a su lado (finTuRonda).
         paddingBottom: enTuRonda ? ESPACIO_FLOTANTES.finTuRonda : ESPACIO_FLOTANTES.dosConMenu,
       }}>
+        {view === 'inicio' && (
+          <InicioView nombre={profile.name} franja={franjaDelDia()} onEntrar={(id) => { openModule(id); enfocarPantallaNueva() }} />
+        )}
+
         {view === 'rondas' && (
           <RondasView
             user={user}
@@ -5854,12 +5859,12 @@ function App() {
               position: 'absolute', top: 0, left: '50%', transform: 'translate(-50%, -50%)',
               width: 52, height: 52, borderRadius: 16,
               background: appModal.type === 'success'
-                ? `linear-gradient(135deg, ${C.gold}, ${C.rose})`
+                ? C.morado
                 : appModal.type === 'paywall'
-                ? `linear-gradient(135deg, ${C.teal}, ${C.gold})`
+                ? C.teal
                 : appModal.type === 'confirm'
-                ? `linear-gradient(135deg, ${C.rose}, ${C.roseDark})`
-                : `linear-gradient(135deg, ${C.teal}, #141833)`,
+                ? C.rose
+                : C.teal,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 26, color: 'white', fontWeight: 800,
               boxShadow: '0 8px 20px rgba(20,24,51,0.3)',
@@ -5904,7 +5909,7 @@ function App() {
             }} style={{
               width: '100%', padding: '14px 24px', borderRadius: 14, border: 'none',
               background: appModal.type === 'paywall'
-                ? `linear-gradient(135deg, ${C.teal}, ${C.gold})`
+                ? C.teal
                 : C.teal,
               color: 'white', fontSize: 17, fontWeight: 800, cursor: 'pointer',
               fontFamily: 'inherit', letterSpacing: '0.02em',
