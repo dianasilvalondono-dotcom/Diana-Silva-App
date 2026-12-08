@@ -7,7 +7,9 @@
    src/sql/curaduria.sql). Mientras la curadora no haya publicado planes
    en una ciudad, la vista muestra PLANES_EJEMPLO y los marca como
    "Ejemplo" en la interfaz. Son ficticios: no nombran negocios reales.
-   Sus precios, duraciones y lo que incluyen también son de ejemplo. */
+   Sus precios, duraciones y lo que incluyen también son de ejemplo.
+   afiche: los textos del afiche de la portada (PortadaPlan) cuando el plan
+   no tiene foto. Sin afiche, el afiche usa la sala y el título. */
 
 export const CIUDADES = [
   { id: 'cartagena', label: 'Cartagena' },
@@ -96,6 +98,7 @@ export const PLANES_EJEMPLO = [
   {
     id: 'ej-ctg-1', ciudad: 'cartagena', barrio: 'Getsemaní', sala: 'taller',
     zona: 'Getsemaní', portada_url: null, precio_cop: 85000, duracion_min: 120, nivel_ruido: 'bajo', quien_recibe: 'Lucía, ceramista', sin_hablar: true, incluye: 'Arcilla, herramientas, horneado de tu pieza y agua aromática.',
+    afiche: { arriba: 'No es solo', titular: 'un taller de cerámica', abajo: 'es:', nota: 'una tarde con las manos en el barro' },
     colecciones: ['recien-llegada', 'sin-hablar'],
     titulo: 'Taller de cerámica', cuando: 'Jueves, 6:00 p. m.', anfitriona: 'Lucía',
     acceso: 'solo-mujeres', verificacion: 2, cupos: 8,
@@ -108,6 +111,7 @@ export const PLANES_EJEMPLO = [
   {
     id: 'ej-ctg-2', ciudad: 'cartagena', barrio: 'Manga', sala: 'mesa',
     zona: 'Manga', portada_url: null, precio_cop: 120000, duracion_min: 150, nivel_ruido: 'medio', quien_recibe: 'Carolina, sommelier', sin_hablar: false, incluye: 'Cuatro copas de vino, tabla de quesos y agua.',
+    afiche: { arriba: 'No es solo', titular: 'una cata de vino', abajo: 'es:', nota: 'seis puestos y una sobremesa larga' },
     colecciones: ['recien-llegada', 'voz-alta'],
     titulo: 'Cata de vinos para seis', cuando: 'Jueves, 7:00 p. m.', anfitriona: 'Carolina',
     acceso: 'mixto', verificacion: 2, cupos: 6,
@@ -120,6 +124,7 @@ export const PLANES_EJEMPLO = [
   {
     id: 'ej-ctg-3', ciudad: 'cartagena', barrio: 'Bocagrande', sala: 'salon',
     zona: 'Bocagrande', portada_url: null, precio_cop: 35000, duracion_min: 90, nivel_ruido: 'bajo', quien_recibe: 'Marta, librera', sin_hablar: true, incluye: 'Café, pandebono y la guía de lectura del mes.',
+    afiche: { arriba: 'No es solo', titular: 'un club de lectura', abajo: 'es:', nota: 'un libro al mes, sin prisa' },
     colecciones: ['sesenta', 'voz-alta'],
     titulo: 'Salón literario de la mañana', cuando: 'Miércoles, 10:00 a. m.', anfitriona: 'Marta',
     acceso: 'solo-mujeres', verificacion: 1, cupos: 12,
@@ -132,6 +137,7 @@ export const PLANES_EJEMPLO = [
   {
     id: 'ej-ctg-4', ciudad: 'cartagena', barrio: 'Centro', sala: 'movimiento',
     zona: 'Centro', portada_url: null, precio_cop: null, duracion_min: 60, nivel_ruido: 'bajo', quien_recibe: 'Andrea, guía de caminata', sin_hablar: true, incluye: 'Agua y una fruta al final del recorrido.',
+    afiche: { arriba: 'No es solo', titular: 'una caminata', abajo: 'es:', nota: 'la muralla al amanecer, juntas' },
     colecciones: ['recien-llegada', 'sin-hablar'],
     titulo: 'Caminata al amanecer por la muralla', cuando: 'Sábado, 6:00 a. m.', anfitriona: 'Andrea',
     acceso: 'solo-mujeres', verificacion: 1, cupos: 15,
@@ -144,6 +150,7 @@ export const PLANES_EJEMPLO = [
   {
     id: 'ej-ctg-5', ciudad: 'cartagena', barrio: 'Manga', sala: 'acompanamiento',
     zona: 'Manga', portada_url: null, precio_cop: 40000, duracion_min: 90, nivel_ruido: 'bajo', quien_recibe: 'Natalia, facilitadora', sin_hablar: true, incluye: 'Té, galletas y una libreta para llevarte.',
+    afiche: { arriba: 'No es solo', titular: 'una conversación', abajo: 'es:', nota: 'ocho mujeres y una pregunta' },
     colecciones: ['recien-llegada'],
     titulo: 'Círculo de conversación para recién llegadas', cuando: 'Martes, 6:30 p. m.', anfitriona: 'Natalia',
     acceso: 'solo-mujeres', verificacion: 2, cupos: 8,
@@ -156,6 +163,7 @@ export const PLANES_EJEMPLO = [
   {
     id: 'ej-ctg-6', ciudad: 'cartagena', barrio: 'En línea', sala: 'salon', modalidad: 'en-linea',
     zona: 'En línea', portada_url: null, precio_cop: null, duracion_min: 60, nivel_ruido: 'bajo', quien_recibe: 'Isabel, lectora', sin_hablar: true, incluye: 'La guía de lectura en PDF.',
+    afiche: { arriba: 'No es solo', titular: 'un club por voz', abajo: 'es:', nota: 'una hora desde tu casa' },
     colecciones: ['voz-alta', 'sin-hablar'],
     titulo: 'Club de lectura por voz', cuando: 'Domingo, 5:00 p. m.', anfitriona: 'Isabel',
     acceso: 'solo-mujeres', verificacion: 1, cupos: 8,
@@ -168,6 +176,7 @@ export const PLANES_EJEMPLO = [
   {
     id: 'ej-bog-1', ciudad: 'bogota', barrio: 'Chapinero', sala: 'salon',
     zona: 'Chapinero', portada_url: null, precio_cop: 30000, duracion_min: 120, nivel_ruido: 'medio', quien_recibe: 'Juliana, editora', sin_hablar: false, incluye: 'Café, el texto impreso y un postre.',
+    afiche: { arriba: 'No es solo', titular: 'una tertulia', abajo: 'es:', nota: 'un texto corto y una pregunta grande' },
     colecciones: ['voz-alta', 'recien-llegada'],
     titulo: 'Tertulia de ensayo', cuando: 'Martes, 7:00 p. m.', anfitriona: 'Juliana',
     acceso: 'mixto', verificacion: 2, cupos: 14,
@@ -180,6 +189,7 @@ export const PLANES_EJEMPLO = [
   {
     id: 'ej-bog-2', ciudad: 'bogota', barrio: 'Usaquén', sala: 'taller',
     zona: 'Usaquén', portada_url: null, precio_cop: 70000, duracion_min: 150, nivel_ruido: 'bajo', quien_recibe: 'Elena, acuarelista', sin_hablar: true, incluye: 'Papel, pinceles, acuarelas y un refrigerio.',
+    afiche: { arriba: 'No es solo', titular: 'una clase de acuarela', abajo: 'es:', nota: 'un sábado sin que nadie te evalúe' },
     colecciones: ['sesenta', 'sin-hablar'],
     titulo: 'Acuarela de sábado', cuando: 'Sábado, 10:00 a. m.', anfitriona: 'Elena',
     acceso: 'mixto', verificacion: 1, cupos: 10,
@@ -192,6 +202,7 @@ export const PLANES_EJEMPLO = [
   {
     id: 'ej-bog-3', ciudad: 'bogota', barrio: 'Teusaquillo', sala: 'movimiento',
     zona: 'Teusaquillo', portada_url: null, precio_cop: 45000, duracion_min: 75, nivel_ruido: 'alto', quien_recibe: 'Paula, profesora de baile', sin_hablar: true, incluye: 'Clase guiada y agua.',
+    afiche: { arriba: 'No es solo', titular: 'una clase de baile', abajo: 'es:', nota: 'reírte con otras desde el primer paso' },
     colecciones: ['recien-llegada'],
     titulo: 'Baile para principiantes', cuando: 'Jueves, 6:30 p. m.', anfitriona: 'Paula',
     acceso: 'solo-mujeres', verificacion: 2, cupos: 16,

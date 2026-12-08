@@ -1,0 +1,136 @@
+/* Ilustración de la portada propia, una por tipo de plan (sala).
+   Solo colores sólidos de la paleta, sin degradés ni círculos (el círculo
+   queda para el logo). Es decorativa: el nombre del plan ya lo dice la
+   portada (aria-label) y la tarjeta. viewBox 200 × 150. */
+
+const ORQ = '#D6BFDD'   // orquídea
+const ROSA = '#EBDDEF'  // rosado claro
+const AGUA = '#BFD5EB'
+const SAGE = '#E3E5D3'
+const OLIVA = '#726D2D'
+const MORADO = '#592147'
+const NAVY = '#141833'
+
+/* Salón: un libro abierto con sus renglones. */
+function Salon() {
+  return (
+    <>
+      <path d="M100 40 L28 28 L28 118 L100 130 Z" fill={ROSA} />
+      <path d="M100 40 L172 28 L172 118 L100 130 Z" fill={ORQ} />
+      <rect x="97" y="38" width="6" height="94" rx="3" fill={OLIVA} />
+      {[52, 66, 80, 94].map(y => (
+        <g key={y}>
+          <path d={`M40 ${y - 6} L88 ${y + 2}`} stroke={MORADO} strokeWidth="3" strokeLinecap="round" />
+          <path d={`M112 ${y + 2} L160 ${y - 6}`} stroke={MORADO} strokeWidth="3" strokeLinecap="round" />
+        </g>
+      ))}
+      <path d="M100 18 L104 26 L100 34 L96 26 Z" fill={SAGE} />
+    </>
+  )
+}
+
+/* Mesa: dos copas, una botella y el borde de la mesa. */
+function Mesa() {
+  const copa = (x) => (
+    <g>
+      <path d={`M${x - 18} 40 L${x + 18} 40 L${x + 14} 66 Q${x} 82 ${x - 14} 66 Z`} fill={ROSA} />
+      <path d={`M${x - 16} 52 L${x + 16} 52 L${x + 14} 66 Q${x} 80 ${x - 14} 66 Z`} fill={ORQ} />
+      <rect x={x - 2} y="76" width="4" height="34" fill={ROSA} />
+      <rect x={x - 14} y="108" width="28" height="5" rx="2.5" fill={ROSA} />
+    </g>
+  )
+  return (
+    <>
+      <rect x="92" y="34" width="22" height="80" rx="7" fill={OLIVA} />
+      <rect x="98" y="18" width="10" height="20" rx="3" fill={OLIVA} />
+      <rect x="95" y="62" width="16" height="22" rx="3" fill={SAGE} />
+      {copa(58)}
+      {copa(146)}
+      <rect x="18" y="116" width="164" height="6" rx="3" fill={AGUA} />
+    </>
+  )
+}
+
+/* Taller: una vasija, un cuenco y la mesa del torno. */
+function Taller() {
+  return (
+    <>
+      <path d="M80 22 L108 22 L104 34 L120 54 L117 104 Q113 116 94 116 Q75 116 71 104 L68 54 L84 34 Z" fill={ORQ} />
+      <path d="M70 70 Q94 76 118 70" stroke={MORADO} strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M70 88 Q94 94 118 88" stroke={MORADO} strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M136 92 L176 92 Q174 114 156 114 Q138 114 136 92 Z" fill={SAGE} />
+      <rect x="40" y="116" width="120" height="8" rx="4" fill={AGUA} />
+      <rect x="70" y="124" width="60" height="6" rx="3" fill={OLIVA} />
+    </>
+  )
+}
+
+/* Movimiento: el camino que sube por las colinas, con los pasos. */
+function Movimiento() {
+  return (
+    <>
+      <path d="M10 120 L70 52 L104 88 L136 46 L190 120 Z" fill={ORQ} />
+      <path d="M10 120 L52 86 L92 120 Z" fill={ROSA} />
+      <path d="M118 120 L152 82 L190 120 Z" fill={AGUA} />
+      <path d="M30 128 Q80 110 110 118 Q148 128 176 108" stroke={SAGE} strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray="2 12" />
+      <path d="M128 28 L136 18 L144 28 L136 38 Z" fill={SAGE} />
+    </>
+  )
+}
+
+/* Ciudad: fachadas con balcones y una puerta en arco. */
+function Ciudad() {
+  return (
+    <>
+      <rect x="20" y="52" width="48" height="74" rx="4" fill={ROSA} />
+      <rect x="72" y="30" width="56" height="96" rx="4" fill={ORQ} />
+      <rect x="132" y="60" width="48" height="66" rx="4" fill={AGUA} />
+      {[66, 88].map(y => <rect key={y} x="32" y={y} width="24" height="12" rx="2" fill={MORADO} />)}
+      {[44, 66].map(y => (
+        <g key={y}>
+          <rect x="84" y={y} width="12" height="14" rx="2" fill={MORADO} />
+          <rect x="104" y={y} width="12" height="14" rx="2" fill={MORADO} />
+          <rect x="82" y={y + 14} width="36" height="3" rx="1.5" fill={OLIVA} />
+        </g>
+      ))}
+      <path d="M90 126 L90 104 Q100 92 110 104 L110 126 Z" fill={MORADO} />
+      {[74, 96].map(y => <rect key={y} x="144" y={y} width="24" height="12" rx="2" fill={NAVY} />)}
+    </>
+  )
+}
+
+/* Acompañamiento: tres formas que se tocan, una al lado de la otra. */
+function Acompanamiento() {
+  return (
+    <>
+      <rect x="30" y="44" width="62" height="62" rx="18" fill={ROSA} transform="rotate(-8 61 75)" />
+      <rect x="108" y="44" width="62" height="62" rx="18" fill={AGUA} transform="rotate(8 139 75)" />
+      <rect x="69" y="58" width="62" height="62" rx="18" fill={ORQ} />
+      <path d="M86 90 Q100 102 114 90" stroke={MORADO} strokeWidth="4" fill="none" strokeLinecap="round" />
+      <rect x="40" y="126" width="120" height="5" rx="2.5" fill={SAGE} />
+    </>
+  )
+}
+
+/* Si llega una sala nueva: un patrón de rombos. */
+function Patron() {
+  return (
+    <>
+      {[[60, 50, ROSA], [100, 50, ORQ], [140, 50, AGUA], [80, 90, ORQ], [120, 90, SAGE]].map(([x, y, c]) => (
+        <path key={`${x}-${y}`} d={`M${x} ${y - 22} L${x + 18} ${y} L${x} ${y + 22} L${x - 18} ${y} Z`} fill={c} />
+      ))}
+    </>
+  )
+}
+
+const POR_SALA = { salon: Salon, mesa: Mesa, taller: Taller, movimiento: Movimiento, ciudad: Ciudad, acompanamiento: Acompanamiento }
+
+export default function IlustracionSala({ sala }) {
+  const Dibujo = POR_SALA[sala] || Patron
+  return (
+    <svg viewBox="12 12 176 124" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"
+      style={{ display: 'block', width: '100%', height: '100%' }}>
+      <Dibujo />
+    </svg>
+  )
+}

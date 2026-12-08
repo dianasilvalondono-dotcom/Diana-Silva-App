@@ -55,6 +55,13 @@ const partesFecha = (plan) => {
   const p = Object.fromEntries(FORMATO_DIA.formatToParts(d).map(x => [x.type, x.value]))
   return [mayuscula(p.weekday), `${p.day} ${p.month}`, FORMATO_HORA.format(d)]
 }
+/* Para el afiche: ['Jueves', '6:00 p. m.'] */
+const fechaAfiche = (plan) => {
+  const f = partesFecha(plan)
+  if (f) return [f[0], f[2]]
+  const [dia, hora] = (plan.cuando || '').split(', ')
+  return dia ? [dia, hora || ''] : null
+}
 const cuandoVisible = (plan) => {
   const f = partesFecha(plan)
   return f ? `${f[0]} ${f[1]}, ${f[2]}` : plan.cuando
@@ -228,7 +235,7 @@ function TarjetaPlan({ plan, reservado, onAbrir, compacta = false }) {
       display: 'block', width: '100%', padding: 0, background: 'none', border: 'none',
       cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: C.navy,
     }}>
-      <PortadaPlan plan={plan} compacta={compacta} etiqueta={salaLabel(plan.sala)} />
+      <PortadaPlan plan={plan} compacta={compacta} etiqueta={salaLabel(plan.sala)} fecha={fechaAfiche(plan)} />
       <span style={{ display: 'block', ...eyebrow(C.oliva), fontSize: compacta ? 11 : 12, letterSpacing: compacta ? '0.08em' : '0.14em', marginTop: 4 }}>{cuandoVisible(plan)}</span>
       <span style={{ display: 'block', margin: compacta ? '4px 0 6px' : '6px 0 8px', fontFamily: FONT_DISPLAY, fontSize: compacta ? 21 : 28, fontWeight: 600, lineHeight: 1.08 }}>
         {plan.titulo}
@@ -357,7 +364,7 @@ function HojaPlan({ plan, reservado, ocupado, aviso, onCerrarAviso, onAviso, onC
             </button>
           </div>
 
-          <PortadaPlan plan={plan} grande etiqueta={salaLabel(plan.sala)} onFondo={setFondo} />
+          <PortadaPlan plan={plan} grande etiqueta={salaLabel(plan.sala)} fecha={fechaAfiche(plan)} onFondo={setFondo} />
 
           <h2 id="plan-abierto-titulo" style={{ margin: '14px 0 8px', fontFamily: FONT_DISPLAY, fontSize: 38, fontWeight: 600, lineHeight: 1.02, color: TEXTO_CLARO }}>
             {plan.titulo}
