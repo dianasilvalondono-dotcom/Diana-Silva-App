@@ -4,7 +4,7 @@
      línea de la referencia que eligió Diana (dic 2026): fondo claro,
      titular editorial en vino, la fecha y lo que incluye en letra pequeña,
      y la ilustración del tipo de plan en colores sólidos.
-   - Abajo, dentro de la tarjeta, la franja "Elegido por Ronda".
+   - Abajo, dentro de la tarjeta, la franja "Curado por Ronda".
    La tarjeta completa es 4:5 con esquinas de 20px. Todo con <span>
    (display: block): en la lista va dentro de un <button>.
    Las medidas del afiche van en cqw (ancho de la tarjeta): el mismo afiche
@@ -18,7 +18,7 @@ const MORADO = '#592147'
 const CLARO = '#F7F1F7'
 const ORQUIDEA = '#D6BFDD'
 
-export const SELLO = 'Elegido por Ronda'
+export const SELLO = 'Curado por Ronda'
 
 /* Una hoja pequeña, a cada lado del sello (sin círculos). */
 const Hoja = ({ espejo }) => (
@@ -56,7 +56,7 @@ const tamanoTitular = (t = '') => (t.length <= 14 ? 12.5 : t.length <= 22 ? 10.5
 /* El afiche de Ronda, para los planes sin foto. */
 function Afiche({ plan, compacta, fecha, etiqueta }) {
   const a = plan.afiche || {}
-  const arriba = a.arriba ?? etiqueta
+  const arriba = plan.afiche ? (a.arriba || null) : etiqueta
   const titular = a.titular || plan.titulo
   const abajo = a.abajo ?? null
   const nota = a.nota ?? null
@@ -67,7 +67,7 @@ function Afiche({ plan, compacta, fecha, etiqueta }) {
       position: 'relative', flex: 1, minHeight: 0, background: CLARO, display: 'flex', flexDirection: 'column',
       padding: '6cqw 6.5cqw 4cqw', overflow: 'hidden',
     }}>
-      {/* Titular, centrado: tres pesos, como en la referencia. */}
+      {/* Titular propio de cada plan, centrado, con una línea en cursiva debajo. */}
       <span aria-hidden="true" style={{ display: 'block', textAlign: 'center', ...vino }}>
         {arriba && (
           <span style={{
@@ -77,13 +77,13 @@ function Afiche({ plan, compacta, fecha, etiqueta }) {
         )}
         <span style={{
           display: 'block', fontFamily: FONT, fontWeight: 700, textTransform: 'uppercase',
-          letterSpacing: '-0.01em', fontSize: `${tamanoTitular(titular) * (compacta ? 1.05 : 1)}cqw`, lineHeight: 0.95,
+          letterSpacing: '-0.01em', fontSize: `${tamanoTitular(titular) * (compacta ? 1.05 : 1)}cqw`, lineHeight: 1.06,
           marginTop: '1.2cqw', overflowWrap: 'anywhere',
         }}>{titular}</span>
         {abajo && (
           <span style={{
             display: 'block', fontFamily: FONT_DISPLAY, fontStyle: 'italic', fontWeight: 500,
-            fontSize: compacta ? '9cqw' : '8.5cqw', lineHeight: 1, marginTop: '1.5cqw',
+            fontSize: abajo.length > 8 ? (compacta ? '7.4cqw' : '6.8cqw') : (compacta ? '9cqw' : '8.5cqw'), lineHeight: 1.05, marginTop: '2cqw',
           }}>{abajo}</span>
         )}
       </span>
