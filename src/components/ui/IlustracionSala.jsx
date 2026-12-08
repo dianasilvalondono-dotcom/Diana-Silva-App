@@ -99,6 +99,109 @@ function Muralla() {
   )
 }
 
+/* Una taza con su plato y el vapor. */
+function Taza({ x, y = 84, c = ORQ }) {
+  return (
+    <g>
+      <path d={`M${x - 8} ${y - 26} Q${x - 4} ${y - 32} ${x - 8} ${y - 38} M${x + 4} ${y - 26} Q${x + 8} ${y - 32} ${x + 4} ${y - 38}`} stroke={ROSA} strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d={`M${x + 16} ${y - 12} Q${x + 30} ${y - 12} ${x + 26} ${y} Q${x + 22} ${y + 8} ${x + 13} ${y + 6}`} stroke={c} strokeWidth="5" fill="none" strokeLinecap="round" />
+      <path d={`M${x - 20} ${y - 18} L${x + 20} ${y - 18} L${x + 15} ${y + 14} Q${x} ${y + 20} ${x - 15} ${y + 14} Z`} fill={c} />
+      <rect x={x - 28} y={y + 16} width="56" height="6" rx="3" fill={AGUA} />
+    </g>
+  )
+}
+
+/* Círculo de recién llegadas: dos tazas de té y una libreta. */
+function Te() {
+  return (
+    <>
+      <g transform="rotate(-7 46 90)">
+        <rect x="22" y="58" width="50" height="64" rx="5" fill={SAGE} />
+        <rect x="22" y="58" width="8" height="64" rx="3" fill={OLIVA} />
+        {[74, 86, 98].map(y => <path key={y} d={`M38 ${y} L64 ${y}`} stroke={MORADO} strokeWidth="2.5" strokeLinecap="round" />)}
+      </g>
+      <Taza x={110} y={92} c={ORQ} />
+      <Taza x={160} y={98} c={ROSA} />
+    </>
+  )
+}
+
+/* Club por voz: el teléfono, las ondas de la voz y un libro pequeño. */
+function Voz() {
+  return (
+    <>
+      <path d="M50 92 L20 86 L20 122 L50 128 Z" fill={ROSA} />
+      <path d="M50 92 L80 86 L80 122 L50 128 Z" fill={ORQ} />
+      <rect x="96" y="26" width="44" height="96" rx="10" fill={MORADO} />
+      <rect x="101" y="36" width="34" height="72" rx="4" fill={ROSA} />
+      {[52, 62, 72, 82, 92].map((y, i) => <rect key={y} x={110 - (i % 2) * 2} y={y} width={16 + (i % 2) * 4} height="4" rx="2" fill={ORQ} />)}
+      <path d="M150 56 Q158 72 150 88" stroke={OLIVA} strokeWidth="4" fill="none" strokeLinecap="round" />
+      <path d="M162 46 Q176 72 162 98" stroke={OLIVA} strokeWidth="4" fill="none" strokeLinecap="round" />
+    </>
+  )
+}
+
+/* Tertulia: el ensayo impreso, una taza de café y un postre. */
+function Tertulia() {
+  return (
+    <>
+      <rect x="24" y="44" width="56" height="74" rx="3" fill={ROSA} transform="rotate(-8 52 81)" />
+      <rect x="32" y="40" width="56" height="74" rx="3" fill="#F7F1F7" stroke={ORQ} strokeWidth="2" transform="rotate(4 60 77)" />
+      {[56, 66, 76, 86, 96].map(y => <path key={y} d={`M42 ${y} L${y === 96 ? 64 : 78} ${y + 2}`} stroke={MORADO} strokeWidth="2.5" strokeLinecap="round" />)}
+      <Taza x={118} y={96} c={ORQ} />
+      <path d="M150 116 L184 116 L184 98 L150 108 Z" fill={SAGE} />
+      <path d="M150 108 L184 98 L184 92 L150 102 Z" fill={OLIVA} />
+      <rect x="146" y="116" width="42" height="5" rx="2.5" fill={AGUA} />
+    </>
+  )
+}
+
+/* Acuarela: la hoja con manchas de color, la paleta y el pincel. */
+function Acuarela() {
+  return (
+    <>
+      <g transform="rotate(-6 70 80)">
+        <rect x="26" y="34" width="92" height="88" rx="4" fill="#F7F1F7" stroke={ORQ} strokeWidth="2" />
+        <path d="M38 96 Q58 78 76 92 Q94 106 108 88" stroke={AGUA} strokeWidth="12" fill="none" strokeLinecap="round" />
+        <path d="M40 60 Q60 48 80 58" stroke={ORQ} strokeWidth="12" fill="none" strokeLinecap="round" />
+        <path d="M90 50 L104 64" stroke={SAGE} strokeWidth="12" strokeLinecap="round" />
+      </g>
+      <rect x="124" y="84" width="60" height="40" rx="10" fill={ROSA} />
+      {[[132, 92, MORADO], [150, 92, AGUA], [168, 92, OLIVA], [132, 108, ORQ], [150, 108, SAGE]].map(([x, y, c]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="12" height="10" rx="3" fill={c} />
+      ))}
+      <g transform="rotate(38 150 54)">
+        <rect x="146" y="18" width="8" height="58" rx="4" fill={OLIVA} />
+        <rect x="145" y="74" width="10" height="10" rx="2" fill={NAVY} />
+        <path d="M145 84 L155 84 Q154 98 150 102 Q146 98 145 84 Z" fill={MORADO} />
+      </g>
+    </>
+  )
+}
+
+/* Baile: un par de zapatos de tacón en paso, con las huellas del recorrido. */
+function Zapato({ x, y, c, giro = 0, escala = 1 }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${giro} 38 24) scale(${escala})`}>
+      <path d="M6 10 Q20 22 40 24 L60 26 Q72 28 72 35 L70 39 L44 39 Q24 37 12 27 L6 25 Z" fill={c} />
+      <path d="M12 27 Q24 37 44 39 L70 39" stroke={MORADO} strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <path d="M5 24 L13 27 L12 46 L9 46 Z" fill={MORADO} />
+      <path d="M38 23 L46 14" stroke={MORADO} strokeWidth="3" strokeLinecap="round" />
+    </g>
+  )
+}
+function Baile() {
+  return (
+    <>
+      <path d="M18 128 Q70 110 100 122 Q136 136 184 112" stroke={SAGE} strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray="2 12" />
+      <Zapato x={22} y={66} c={ORQ} escala={1.15} />
+      <Zapato x={98} y={44} c={ROSA} giro={-18} escala={1.15} />
+      <path d="M86 26 L92 34 L86 42 L80 34 Z" fill={SAGE} />
+      <path d="M168 82 L173 89 L168 96 L163 89 Z" fill={AGUA} />
+    </>
+  )
+}
+
 /* Ciudad: fachadas con balcones y una puerta en arco. */
 function Ciudad() {
   return (
@@ -144,7 +247,7 @@ function Patron() {
   )
 }
 
-const POR_SALA = { muralla: Muralla, salon: Salon, mesa: Mesa, taller: Taller, movimiento: Movimiento, ciudad: Ciudad, acompanamiento: Acompanamiento }
+const POR_SALA = { muralla: Muralla, te: Te, voz: Voz, tertulia: Tertulia, acuarela: Acuarela, baile: Baile, salon: Salon, mesa: Mesa, taller: Taller, movimiento: Movimiento, ciudad: Ciudad, acompanamiento: Acompanamiento }
 
 export default function IlustracionSala({ sala, dibujo }) {
   const Dibujo = POR_SALA[dibujo] || POR_SALA[sala] || Patron
