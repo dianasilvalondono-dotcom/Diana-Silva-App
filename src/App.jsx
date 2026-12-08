@@ -4820,8 +4820,7 @@ function App() {
 
   /* ── Onboarding ──
      Estos 4 pasos la dejan lista para Adentro, y al terminar la app abre
-     ahí (lo que promete el último paso). Afuera y Juntas quedan en el menú,
-     sin presentaciones aparte. */
+     en Inicio, con las tres puertas (lo que promete el último paso). */
   const finishOnboarding = () => {
     if (onboardName.trim()) {
       setProfile(prev => ({ ...prev, name: onboardName.trim() }))
@@ -4844,7 +4843,8 @@ function App() {
     setCheckinPospuesto(true)
     setOnboarded(true)
     save('ronda-onboarded', true)
-    openModule('ahora')
+    // Termina en Inicio: las tres puertas (dic 2026).
+    openModule('inicio')
     track('onboarding_completed', {
       added_name: !!onboardName.trim(),
       habits_chosen: onboardHabits.length,
@@ -4966,14 +4966,13 @@ function App() {
       </div>
     </>),
 
-    /* Paso 3 — Adentro, donde aterriza al terminar. Afuera y Juntas
-       quedan en el menú de abajo. */
+    /* Paso 3: qué hay en Adentro. Al terminar aterriza en Inicio. */
     onboardStepShell(3, <>
       <div style={{ width: 56, height: 56, borderRadius: '50%', border: `3px solid ${C.gold}`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
         <div style={{ width: 18, height: 18, borderRadius: '50%', background: C.gold }} />
       </div>
       <h1 style={{ fontSize: 24, fontWeight: 700, color: C.text, fontFamily: FONT, margin: '0 0 10px' }}>
-        Empecemos por Adentro
+        Esto es Adentro
       </h1>
       <div style={{ fontSize: 16, color: C.muted, marginBottom: 26, maxWidth: 310, lineHeight: 1.6 }}>
         Es tu pantalla del día: tus hábitos, tu rutina, tu diario y tus rutas.
@@ -4997,7 +4996,7 @@ function App() {
         ))}
       </div>
       <div style={{ fontSize: 14, color: C.subtle, marginTop: 20, maxWidth: 300, lineHeight: 1.6 }}>
-        Afuera y Juntas te esperan abajo.
+        Al terminar llegas al inicio: desde ahí entras a Afuera, Adentro y Juntas.
       </div>
       {/* "Comenzar mi Ronda" va en la barra de abajo, junto a Atrás: así
           siempre se ve y nada se le encima (bienvenida-2, bienvenida-7). */}
