@@ -13,7 +13,7 @@ const SIZES = {
 }
 
 const VARIANTS = {
-  primary: { bg: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, fg: 'white', glow: SHADOW.goldGlow },
+  primary: { bg: C.morado, fg: 'white', glow: SHADOW.goldGlow },
   teal:    { bg: C.teal, fg: 'white', glow: SHADOW.tealGlow },
   ghost:   { bg: 'transparent', fg: C.teal, glow: null },
   outline: { bg: 'transparent', fg: C.teal, glow: null, border: `1.5px solid ${C.border}` },

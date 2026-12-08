@@ -207,7 +207,7 @@ function BloqueRondaPlus({ tope = TOPE_IA_DIARIO, style }) {
 function Paywall({ feature, tope, onCta, onAyuda }) {
   return (
     <div style={{
-      padding: 24, background: `linear-gradient(135deg, ${C.rose}08, ${C.gold}08)`,
+      padding: 24, background: `${C.rose}08`,
       borderRadius: 20, border: `1.5px solid ${C.roseLight}`,
     }}>
       <h2 id="muro-ronda-plus" tabIndex={-1} style={{ margin: '0 0 14px', fontSize: 22, fontWeight: 700, color: C.text, fontFamily: FONT, textAlign: 'center', outline: 'none' }}>
@@ -216,7 +216,7 @@ function Paywall({ feature, tope, onCta, onAyuda }) {
       <BloqueRondaPlus tope={tope} />
       <button type="button" onClick={() => { track('paywall_cta_clicked', { feature }); onCta?.() }} style={{
         width: '100%', marginTop: 20, padding: '14px 20px', minHeight: 48, borderRadius: 14, border: 'none',
-        background: `linear-gradient(135deg, ${C.gold}, #141833)`, color: 'white',
+        background: C.morado, color: 'white',
         fontSize: 18, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
         boxShadow: '0 4px 16px rgba(114,109,45,0.3)',
       }}>
@@ -579,7 +579,7 @@ function App() {
   const avisoFundadora = (featureKey) => foundingToast?.key === featureKey && (
     <div style={{
       flexShrink: 0, marginBottom: 12,
-      background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`,
+      background: C.morado,
       borderRadius: 18, padding: '8px 4px 10px 18px', color: 'white',
       display: 'flex', alignItems: 'flex-start', gap: 10,
     }}>
@@ -2907,7 +2907,7 @@ function App() {
         </div>
         {PROGRAMAS_PREMIUM.map(prog => (
           <div key={prog.id} style={{
-            background: `linear-gradient(135deg, ${C.cream}, #EEF3F9)`, borderRadius: 20, padding: 22,
+            background: C.cream, borderRadius: 20, padding: 22,
             border: `2px solid ${C.gold}40`, boxShadow: '0 4px 16px rgba(114,109,45,0.15)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -2988,7 +2988,7 @@ function App() {
                 })
               }} style={{
                 width: '100%', padding: '14px 24px', borderRadius: 14, border: 'none',
-                background: `linear-gradient(135deg, ${C.gold}, #91946E)`,
+                background: C.gold,
                 color: 'white', fontSize: 20, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit',
                 boxShadow: '0 4px 16px rgba(114,109,45,0.35)', letterSpacing: '0.02em',
               }}>
@@ -3792,7 +3792,7 @@ function App() {
           {post.replies && post.replies.length > 0 && post.replies.map((reply, ri) => (
             <div key={ri} style={{
               marginTop: 14, padding: 16, borderRadius: 14,
-              background: 'linear-gradient(135deg, #EEF3F9, #F3EAF540)',
+              background: '#EEF3F9',
               border: `1px solid ${C.roseLight}`,
             }}>
               {/* Professional header */}
@@ -4254,7 +4254,7 @@ function App() {
                 {msg.connect && (
                   <button onClick={() => preguntarEnComunidad(msg.connect)} style={{
                     marginTop: 10, padding: '10px 16px', borderRadius: 20, border: 'none', cursor: 'pointer',
-                    background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, color: 'white',
+                    background: C.morado, color: 'white',
                     fontSize: 17, fontWeight: 700, fontFamily: 'inherit', width: '100%',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   }}>
@@ -4322,7 +4322,7 @@ function App() {
           />
           <button onClick={sendChatMessage} disabled={!chatInput.trim() || chatLoading} aria-label="Enviar mensaje" style={{
             width: 48, height: 48, borderRadius: '50%', border: 'none', cursor: 'pointer',
-            background: chatInput.trim() ? `linear-gradient(135deg, ${C.teal}, ${C.tealDark})` : C.border,
+            background: chatInput.trim() ? C.teal : C.border,
             color: 'white', fontSize: 22, fontWeight: 700, fontFamily: 'inherit',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}><span aria-hidden="true">↑</span></button>
@@ -4404,7 +4404,7 @@ function App() {
               )}
               <div ref={aiAccionesRef} style={{ display: 'flex', gap: 10 }}>
                 <button onClick={() => { setAiStep(0); setAiGoal(''); setAiContext(''); setAiCrisis(false); setAiAviso('') }} style={{ flex: 1, padding: '12px', borderRadius: 14, border: `1.5px solid ${C.border}`, background: C.card, color: C.muted, fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>← Atrás</button>
-                <button onClick={generateAiProgram} style={{ flex: 2, padding: '12px', borderRadius: 14, border: 'none', background: `linear-gradient(135deg, ${C.rose}, ${C.roseDark})`, color: 'white', fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Crear mi programa</button>
+                <button onClick={generateAiProgram} style={{ flex: 2, padding: '12px', borderRadius: 14, border: 'none', background: C.rose, color: 'white', fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Crear mi programa</button>
               </div>
             </div>
           )}
@@ -4439,7 +4439,7 @@ function App() {
               {!aiSaved ? (
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button onClick={resetAiAgent} style={{ flex: 1, padding: '12px', borderRadius: 14, border: `1.5px solid ${C.border}`, background: C.card, color: C.muted, fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Otro</button>
-                  <button onClick={saveAiProgram} style={{ flex: 2, padding: '12px', borderRadius: 14, border: 'none', background: `linear-gradient(135deg, ${C.gold}, ${C.tealDark})`, color: 'white', fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Guardar y empezar</button>
+                  <button onClick={saveAiProgram} style={{ flex: 2, padding: '12px', borderRadius: 14, border: 'none', background: C.morado, color: 'white', fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Guardar y empezar</button>
                 </div>
               ) : (
                 <div ref={aiGuardadoRef} role="status" style={{ textAlign: 'center', padding: 16, background: `${C.teal}10`, borderRadius: 14 }}>
@@ -4532,14 +4532,14 @@ function App() {
       {/* Notificaciones — OneSignal */}
       {(oneSignal.status === 'idle' || oneSignal.status === 'error' || activandoPush) && (
         <div style={{
-          background: `linear-gradient(135deg, ${C.cream}, #E3E5D3)`,
+          background: C.cream,
           borderRadius: 16, padding: 18,
           border: `1px solid ${C.teal}30`,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
             <div style={{
               width: 44, height: 44, borderRadius: '50%', flexShrink: 0,
-              background: `linear-gradient(135deg, ${C.teal}, #141833)`,
+              background: C.teal,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 22,
             }}>🔔</div>
@@ -4636,7 +4636,7 @@ function App() {
         {/* Badge especial founding member */}
         {fundadoraFecha && (
           <div style={{
-            background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`,
+            background: C.morado,
             borderRadius: 14, padding: '14px 16px', marginBottom: 14,
             color: 'white',
           }}>
@@ -5027,10 +5027,10 @@ function App() {
     <div ref={panicRef} role="dialog" aria-modal="true" aria-label={panicOrigen === 'pausa' ? 'Pausa' : 'Ayuda'} style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
       background: panicScreen === 'breathe'
-        ? (breathePhase === 'inhale' ? 'linear-gradient(180deg, #141833, #141833)'
-          : breathePhase === 'hold' ? 'linear-gradient(180deg, #141833, #141833)'
-          : 'linear-gradient(180deg, #1A202C, #2D3748)')
-        : 'linear-gradient(180deg, #141833 0%, #592147 100%)',
+        ? (breathePhase === 'inhale' ? '#141833'
+          : breathePhase === 'hold' ? '#141833'
+          : '#1A202C')
+        : '#141833',
       zIndex: 1000, display: 'flex', flexDirection: 'column',
       animation: 'fadeIn 0.3s ease',
       overflowY: 'auto', WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain',
@@ -5134,10 +5134,10 @@ function App() {
               height: breathePhase === 'inhale' ? 200 : breathePhase === 'hold' ? 200 : 120,
               borderRadius: '50%',
               background: breathePhase === 'inhale'
-                ? 'radial-gradient(circle, rgba(191,213,235,0.45), rgba(191,213,235,0.08))'
+                ? 'rgba(191,213,235,0.28)'
                 : breathePhase === 'hold'
-                ? 'radial-gradient(circle, rgba(145,148,110,0.6), rgba(145,148,110,0.1))'
-                : 'radial-gradient(circle, rgba(214,191,221,0.45), rgba(214,191,221,0.08))',
+                ? 'rgba(145,148,110,0.38)'
+                : 'rgba(214,191,221,0.28)',
               transition: 'all 1.5s ease-in-out',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               marginBottom: 32,
@@ -5291,7 +5291,7 @@ function App() {
             }}>
               <div style={{
                 minWidth: 28, height: 28, borderRadius: '50%',
-                background: 'linear-gradient(135deg, #592147, #726D2D)',
+                background: '#592147',
                 color: 'white', fontSize: 19, fontWeight: 800,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>{step.num}</div>
@@ -5463,7 +5463,7 @@ function App() {
                 (antes se partía en dos y la barra crecía). */}
             <button onClick={ultimoPaso ? finishOnboarding : () => irAPasoOnboard(onboardStep + 1)} style={{
               padding: ultimoPaso ? '12px 16px' : '12px 32px', borderRadius: 25, border: 'none',
-              background: ultimoPaso ? `linear-gradient(135deg, ${C.teal}, ${C.tealDark})` : `${C.teal}`,
+              background: ultimoPaso ? C.teal : `${C.teal}`,
               color: 'white', fontSize: ultimoPaso ? 'clamp(16px, 5vw, 18px)' : 19, fontWeight: 800, whiteSpace: 'nowrap',
               cursor: 'pointer', fontFamily: 'inherit',
               boxShadow: '0 4px 12px rgba(20,24,51,0.3)',
@@ -5541,7 +5541,7 @@ function App() {
         {/* CTA — Comenzar mi día — VISIBLE RIGHT AWAY */}
         <button onClick={completeMorningCheckin} style={{
           width: '100%', padding: 16, borderRadius: 16, border: 'none',
-          background: `linear-gradient(135deg, ${C.gold}, ${C.goldDark})`,
+          background: C.gold,
           color: 'white', fontSize: 19, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit',
           boxShadow: '0 6px 20px rgba(114,109,45,0.35)', letterSpacing: '0.02em', marginBottom: 16,
         }}>
@@ -5700,7 +5700,7 @@ function App() {
 
         <button onClick={completeNightCheckin} style={{
           marginTop: 16, width: '100%', padding: 16, borderRadius: 16, border: 'none',
-          background: `linear-gradient(135deg, ${C.roseDark}, ${C.rose})`,
+          background: C.rose,
           color: 'white', fontSize: 19, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit',
           boxShadow: '0 6px 20px rgba(62,22,49,0.35)', letterSpacing: '0.02em',
         }}>
@@ -5854,12 +5854,12 @@ function App() {
               position: 'absolute', top: 0, left: '50%', transform: 'translate(-50%, -50%)',
               width: 52, height: 52, borderRadius: 16,
               background: appModal.type === 'success'
-                ? `linear-gradient(135deg, ${C.gold}, ${C.rose})`
+                ? C.morado
                 : appModal.type === 'paywall'
-                ? `linear-gradient(135deg, ${C.teal}, ${C.gold})`
+                ? C.teal
                 : appModal.type === 'confirm'
-                ? `linear-gradient(135deg, ${C.rose}, ${C.roseDark})`
-                : `linear-gradient(135deg, ${C.teal}, #141833)`,
+                ? C.rose
+                : C.teal,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 26, color: 'white', fontWeight: 800,
               boxShadow: '0 8px 20px rgba(20,24,51,0.3)',
@@ -5904,7 +5904,7 @@ function App() {
             }} style={{
               width: '100%', padding: '14px 24px', borderRadius: 14, border: 'none',
               background: appModal.type === 'paywall'
-                ? `linear-gradient(135deg, ${C.teal}, ${C.gold})`
+                ? C.teal
                 : C.teal,
               color: 'white', fontSize: 17, fontWeight: 800, cursor: 'pointer',
               fontFamily: 'inherit', letterSpacing: '0.02em',
