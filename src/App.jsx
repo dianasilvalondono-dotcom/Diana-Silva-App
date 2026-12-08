@@ -725,11 +725,14 @@ function App() {
   // Onboarding
   const [onboarded, setOnboarded] = useState(() => load('ronda-onboarded', false))
 
-  // Admin always sees onboarding (for demos/investors) — incluye las intros
-  // de módulo, para mostrar el flujo progresivo completo en una demo.
+  // Modo demostración: la administradora ve la bienvenida y las intros de
+  // módulo solo si abre la app con ?demo en el enlace (rondahub.com/?demo).
+  // Sin eso ve Ronda como una usuaria que vuelve, y la vista previa de un
+  // cambio muestra el cambio y no la bienvenida.
+  const modoDemo = isAdmin && new URLSearchParams(window.location.search).has('demo')
   useEffect(() => {
-    if (isAdmin) { setOnboarded(false); setModuleIntros({}) }
-  }, [isAdmin])
+    if (modoDemo) { setOnboarded(false); setModuleIntros({}) }
+  }, [modoDemo])
 
   // Bienvenida: la barra de abajo es fija y opaca, y encima va el botón de
   // emergencia. Mientras dura, el navegador trae el control enfocado con Tab
@@ -793,8 +796,10 @@ function App() {
   const [nightReflection, setNightReflection] = useState('')
   // null = todavía no eligió ánimo (no se registra uno que no escogió)
   const [nightMood, setNightMood] = useState(null)
-  // "Más tarde": oculta el check-in en esta sesión sin darlo por hecho.
-  const [checkinPospuesto, setCheckinPospuesto] = useState(false)
+  // El check-in de la mañana y el de la noche no se abren solos encima de
+  // Inicio: los abre ella desde Adentro («Tu mañana» / «Tu noche»). true =
+  // cerrado. "Más tarde" lo vuelve a cerrar sin darlo por hecho.
+  const [checkinPospuesto, setCheckinPospuesto] = useState(true)
 
   // Programs (paso a paso)
   const [activePrograms, setActivePrograms] = useState(() => load('ronda-programs', {}))
@@ -1145,7 +1150,7 @@ function App() {
     setNightDone(load(`ronda-night-${nuevo}`, false))
     setHistorialPrevio(historial)
     setTotalesPrevios(totalesHabitosPorDia(historial, nuevo, habits.length))
-    setCheckinPospuesto(false)
+    setCheckinPospuesto(true)
     // Lo escrito en un check-in de ayer que ella cerró con "Más tarde" no
     // pasa al de hoy (con uno abierto, el día no cambia todavía).
     setMorningIntention('')
@@ -2115,6 +2120,21 @@ function App() {
             </dd>
           </>}
         </div>
+        {/* El check-in del momento: ya no sale solo encima de Inicio, se
+            abre desde aquí cuando ella quiera (revisión UX, dic 2026). */}
+        {((isMorningTime && !morningDone) || (isNightTime && !nightDone)) && (
+        <div style={{ padding: '14px 0', borderBottom: '1px solid rgba(20,24,51,0.12)' }}>
+          <dt style={eyebrowAdentro}>{isNightTime && !nightDone ? 'Tu noche' : 'Tu mañana'}</dt>
+          <dd style={{ margin: '6px 0 0', fontFamily: FONT_DISPLAY, fontSize: 22, fontWeight: 600, lineHeight: 1.15, color: C.navy }}>
+            {isNightTime && !nightDone ? 'Cierra tu día con calma' : 'Ponle una intención a tu día'}
+          </dd>
+          <dd style={{ margin: '8px 0 0' }}>
+            <button onClick={() => setCheckinPospuesto(false)} style={{ background: 'none', border: 'none', minHeight: 44, padding: 0, color: C.morado, fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+              {isNightTime && !nightDone ? 'Cerrar mi día' : 'Escribir mi intención'}
+            </button>
+          </dd>
+        </div>
+        )}
         {/* El libro solo mientras la temporada está vigente, y el lugar es
             el de la ciudad elegida en Afuera (rondas-22). */}
         {libroDonde !== null && (
@@ -3807,14 +3827,16 @@ function App() {
                   background: `${C.teal}`,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   color: 'white', fontSize: 20, fontWeight: 700,
-                }}>{reply.pro.name.charAt(0)}</div>
+                }}>{reply.pro.ai ? 'R' : reply.pro.name.charAt(0)}</div>
+                {/* La IA no lleva nombre de persona: se presenta como lo que es
+                    (Inicio promete «La Guía IA de Ronda te responde»). */}
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: 19, fontWeight: 700, color: C.text }}>{reply.pro.name}</span>
+                    <span style={{ fontSize: 19, fontWeight: 700, color: C.text }}>{reply.pro.ai ? 'Guía IA de Ronda' : reply.pro.name}</span>
                     {reply.pro.verified && !post.example && <Badge variant="verified">✓ Verificada</Badge>}
-                    {reply.pro.ai && <Badge variant="ai">Guía IA</Badge>}
+                    {reply.pro.ai && <Badge variant="ai">IA</Badge>}
                   </div>
-                  <div style={{ fontSize: 19, color: C.muted }}>{reply.pro.title}</div>
+                  {!reply.pro.ai && <div style={{ fontSize: 19, color: C.muted }}>{reply.pro.title}</div>}
                 </div>
               </div>
               {/* Reply content */}
@@ -5405,6 +5427,7 @@ function App() {
   if (isConfigured && !user) {
     return conAyuda(
       <AuthScreen
+        modoInicial={duenaLocal() ? 'login' : 'signup'}
         onSignInEmail={signInWithEmail}
         onSignUp={signUp}
         onResetPassword={resetPassword}
@@ -5762,7 +5785,7 @@ function App() {
         paddingBottom: enTuRonda ? ESPACIO_FLOTANTES.finTuRonda : ESPACIO_FLOTANTES.dosConMenu,
       }}>
         {view === 'inicio' && (
-          <InicioView nombre={profile.name} franja={franjaDelDia()} onEntrar={(id) => { openModule(id); enfocarPantallaNueva() }} />
+          <InicioView nombre={profile.name} franja={franjaDelDia()} puedePreguntar={isPremium} onEntrar={(id) => { openModule(id); enfocarPantallaNueva() }} />
         )}
 
         {view === 'rondas' && (
@@ -5837,8 +5860,8 @@ function App() {
           encima del menú. Con un diálogo abierto quedan debajo e inertes.
           Con la hoja de un plan abierta, el corazón sube por encima de ella
           (la Ayuda a un toque) y Tu Ronda queda debajo, inerte. */}
-      {!enTuRonda && <BotonTuRonda onAbrir={abrirTuRonda} inerte={fondoInerte || hojaPlanAbierta} />}
-      <BotonEmergencia onAbrir={() => abrirAyuda('flotante')} conMenu encima={hojaPlanAbierta} inerte={fondoInerte} />
+      {!enTuRonda && isPremium && <BotonTuRonda onAbrir={abrirTuRonda} inerte={fondoInerte || hojaPlanAbierta} />}
+      <BotonEmergencia onAbrir={() => abrirAyuda('flotante')} conMenu encima={hojaPlanAbierta} ocultoEnCelular={hojaPlanAbierta} inerte={fondoInerte} />
       {bottomNav}
       {morningModal}
       {nightModal}

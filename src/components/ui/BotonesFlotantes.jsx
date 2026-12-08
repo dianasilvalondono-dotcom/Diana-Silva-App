@@ -5,7 +5,8 @@
      «Cargando...», entrar o crear cuenta, la contraseña nueva, las
      autorizaciones y la bienvenida.
    - BotonTuRonda: Tu Ronda, la asistente, encima del corazón. Solo en la app
-     (con sesión y autorizaciones respondidas).
+     (con sesión y autorizaciones respondidas) y solo con Ronda+: sin Ronda+
+     llevaba a un muro y tapaba la pantalla de balde.
    Los dos quedan por encima del menú de abajo (conMenu) sin taparlo y por
    debajo de todo diálogo: la hoja de un plan (300), los check-in (999), la
    Ayuda (1000) y los avisos (10000). Siguen montados con un diálogo abierto
@@ -24,13 +25,13 @@ import { TAMANO_FLOTANTE, SEPARACION_FLOTANTES, BASE_CON_MENU, BASE_SIN_MENU, BA
 const NOMBRE_EMERGENCIA = '¿Necesitas apoyo?'
 const ETIQUETA_EMERGENCIA = `${NOMBRE_EMERGENCIA} Emergencia: Línea 106, 123, respiración y tus sentidos`
 
-export function BotonEmergencia({ onAbrir, conMenu = false, enBienvenida = false, encima = false, inerte = false }) {
+export function BotonEmergencia({ onAbrir, conMenu = false, enBienvenida = false, encima = false, inerte = false, ocultoEnCelular = false }) {
   const abajo = enBienvenida ? `${BASE_BIENVENIDA}px` : zonaSegura(conMenu ? BASE_CON_MENU : BASE_SIN_MENU)
   return (
     <button
       id="boton-emergencia"
       type="button"
-      className="flotante boton-emergencia"
+      className={`flotante boton-emergencia${ocultoEnCelular ? ' oculto-en-celular' : ''}`}
       inert={inerte || undefined}
       onClick={onAbrir}
       aria-label={ETIQUETA_EMERGENCIA}

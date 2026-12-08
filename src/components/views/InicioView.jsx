@@ -88,7 +88,7 @@ const PUERTAS = [
     frase: 'Un club de lectura, una caminata por la muralla, una mesa larga. Grupos de pocas, con alguien que te recibe.',
   },
   {
-    id: 'ahora', nombre: 'Adentro', fondo: OLIVA, texto: '#FFFFFF', acento: SAGE, Dibujo: Taza,
+    id: 'ahora', nombre: 'Adentro', fondo: OLIVA, texto: '#FFFFFF', acento: '#FFFFFF', Dibujo: Taza,
     titular: 'Un rato para ti, sin ruido',
     cursiva: 'tus rituales, tus rutas, tu respiración',
     frase: 'Hábitos, diario y rutas de 7 días para llegar a los planes más liviana.',
@@ -97,7 +97,7 @@ const PUERTAS = [
     id: 'juntas', nombre: 'Juntas', fondo: ORQ, texto: MORADO, acento: MORADO, Dibujo: Sillas,
     titular: 'Lo que cargas no tienes que cargarlo sola',
     cursiva: 'una comunidad que responde',
-    frase: 'Pregunta sin decir tu nombre. Te responden Guías Ronda verificadas.',
+    frase: 'Pregunta sin decir tu nombre. La Guía IA de Ronda te responde al instante.',
   },
 ]
 
@@ -114,7 +114,9 @@ function Afiche({ p, sello, onEntrar }) {
       overflow: 'hidden', position: 'relative',
     }}>
       <span aria-hidden="true" style={{ display: 'block' }}>
-        <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: 26 }}>
+        {/* El sello va junto al nombre, a la izquierda: a la derecha lo
+            tapaba el botón flotante. */}
+        <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, minHeight: 26 }}>
           <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', color: p.acento }}>{p.nombre}</span>
           {sello && (
             <span style={{
@@ -148,7 +150,11 @@ function Afiche({ p, sello, onEntrar }) {
   )
 }
 
-export default function InicioView({ nombre, franja, onEntrar }) {
+// Sin Ronda+ la Comunidad es para leer (publicar es de Ronda+): la puerta no
+// promete lo que adentro no puede hacer.
+const FRASE_JUNTAS_LEER = 'Lee lo que otras preguntan sin decir su nombre y cómo les responde la Guía IA de Ronda.'
+
+export default function InicioView({ nombre, franja, onEntrar, puedePreguntar }) {
   const delMomento = puertaDelMomento(franja)
   const sello = `Para esta ${franja}`
   const limpio = (nombre || '').trim().split(/\s+/)[0]
@@ -162,7 +168,7 @@ export default function InicioView({ nombre, franja, onEntrar }) {
         y Ronda te ayuda a volver a ella
       </p>
       <nav aria-label="Las tres puertas de Ronda" style={{ display: 'grid', gap: 16 }}>
-        {PUERTAS.map(p => (
+        {PUERTAS.map(p => (p.id === 'juntas' && !puedePreguntar ? { ...p, frase: FRASE_JUNTAS_LEER } : p)).map(p => (
           <Afiche key={p.id} p={p} sello={p.id === delMomento ? sello : null} onEntrar={onEntrar} />
         ))}
       </nav>

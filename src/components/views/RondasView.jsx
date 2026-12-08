@@ -346,24 +346,30 @@ function HojaPlan({ plan, reservado, ocupado, aviso, onCerrarAviso, onAviso, onC
           overflowY: 'auto', overscrollBehavior: 'contain',
           display: 'flex', flexDirection: 'column',
         }}>
-        <div style={{ padding: 'calc(env(safe-area-inset-top, 0px) + 8px) 20px 0' }}>
-          {/* Arriba, «Ayuda» (la misma del encabezado, que la página tapa) y cerrar. */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            {onAyuda ? (
-              <button type="button" onClick={onAyuda} style={{
-                minHeight: 44, padding: '0 10px', marginLeft: -10,
-                background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit',
-                fontSize: 16, fontWeight: 600, color: TEXTO_CLARO, textDecoration: 'underline', textUnderlineOffset: 2,
-              }}>{BOTON_AYUDA}</button>
-            ) : <span />}
-            <button ref={cerrarRef} onClick={onCerrar} aria-label="Cerrar el plan" style={{
-              width: 44, height: 44, marginRight: -8, border: 'none', background: 'none', cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke={TEXTO_CLARO} strokeWidth="1.8" strokeLinecap="round" /></svg>
-            </button>
-          </div>
+        {/* Arriba, «Ayuda» (la misma del encabezado, que la página tapa) y
+            cerrar. Fija al bajar: en el celular el corazón flotante se
+            esconde con la hoja abierta y esta «Ayuda» queda siempre a la vista. */}
+        <div style={{
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          position: 'sticky', top: 0, zIndex: 2, background: fondo, flexShrink: 0,
+          padding: 'calc(env(safe-area-inset-top, 0px) + 8px) 20px 8px',
+        }}>
+          {onAyuda ? (
+            <button type="button" onClick={onAyuda} style={{
+              minHeight: 44, padding: '0 10px', marginLeft: -10,
+              background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+              fontSize: 16, fontWeight: 600, color: TEXTO_CLARO, textDecoration: 'underline', textUnderlineOffset: 2,
+            }}>{BOTON_AYUDA}</button>
+          ) : <span />}
+          <button ref={cerrarRef} onClick={onCerrar} aria-label="Cerrar el plan" style={{
+            width: 44, height: 44, marginRight: -8, border: 'none', background: 'none', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke={TEXTO_CLARO} strokeWidth="1.8" strokeLinecap="round" /></svg>
+          </button>
+        </div>
 
+        <div style={{ padding: '0 20px' }}>
           <PortadaPlan plan={plan} grande etiqueta={salaLabel(plan.sala)} fecha={fechaAfiche(plan)} onFondo={setFondo} />
 
           <h2 id="plan-abierto-titulo" style={{ margin: '14px 0 8px', fontFamily: FONT_DISPLAY, fontSize: 38, fontWeight: 600, lineHeight: 1.02, color: TEXTO_CLARO }}>
