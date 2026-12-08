@@ -78,6 +78,27 @@ function Movimiento() {
   )
 }
 
+/* Muralla de Cartagena: el lienzo de piedra con sus almenas, una garita
+   en la esquina, el mar abajo y el sol que sale (rombo, sin círculos). */
+function Muralla() {
+  return (
+    <>
+      <path d="M56 22 L68 36 L56 50 L44 36 Z" fill={SAGE} />
+      <rect x="12" y="112" width="176" height="24" fill={AGUA} />
+      <path d="M24 122 L54 122 M74 128 L110 128 M130 121 L168 121" stroke="#F7F1F7" strokeWidth="3" strokeLinecap="round" />
+      <path d="M12 112 L20 74 L188 74 L188 112 Z" fill={ORQ} />
+      {[22, 44, 66, 88, 110].map(x => <rect key={x} x={x} y="64" width="14" height="12" rx="2" fill={ORQ} />)}
+      <path d="M22 88 L132 88 M18 100 L132 100" stroke={ROSA} strokeWidth="3" strokeLinecap="round" />
+      <rect x="70" y="80" width="12" height="7" rx="2" fill={MORADO} />
+      <path d="M136 74 L172 74 L162 90 L146 90 Z" fill={ROSA} />
+      <rect x="140" y="40" width="28" height="36" rx="3" fill={ROSA} />
+      <path d="M137 42 Q154 12 171 42 Z" fill={MORADO} />
+      <rect x="152" y="18" width="4" height="8" rx="2" fill={MORADO} />
+      <rect x="151" y="50" width="6" height="16" rx="3" fill={MORADO} />
+    </>
+  )
+}
+
 /* Ciudad: fachadas con balcones y una puerta en arco. */
 function Ciudad() {
   return (
@@ -123,10 +144,10 @@ function Patron() {
   )
 }
 
-const POR_SALA = { salon: Salon, mesa: Mesa, taller: Taller, movimiento: Movimiento, ciudad: Ciudad, acompanamiento: Acompanamiento }
+const POR_SALA = { muralla: Muralla, salon: Salon, mesa: Mesa, taller: Taller, movimiento: Movimiento, ciudad: Ciudad, acompanamiento: Acompanamiento }
 
-export default function IlustracionSala({ sala }) {
-  const Dibujo = POR_SALA[sala] || Patron
+export default function IlustracionSala({ sala, dibujo }) {
+  const Dibujo = POR_SALA[dibujo] || POR_SALA[sala] || Patron
   return (
     <svg viewBox="12 12 176 124" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"
       style={{ display: 'block', width: '100%', height: '100%' }}>

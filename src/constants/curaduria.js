@@ -137,7 +137,7 @@ export const PLANES_EJEMPLO = [
   {
     id: 'ej-ctg-4', ciudad: 'cartagena', barrio: 'Centro', sala: 'movimiento',
     zona: 'Centro', portada_url: null, precio_cop: null, duracion_min: 60, nivel_ruido: 'bajo', quien_recibe: 'Andrea, guía de caminata', sin_hablar: true, incluye: 'Agua y una fruta al final del recorrido.',
-    afiche: { titular: 'La muralla al amanecer, en compañía', abajo: 'una caminata para empezar el día juntas', nota: 'agua y fruta al final' },
+    afiche: { dibujo: 'muralla', titular: 'La muralla al amanecer, en compañía', abajo: 'una caminata para empezar el día juntas', nota: 'agua y fruta al final' },
     colecciones: ['recien-llegada', 'sin-hablar'],
     titulo: 'Caminata al amanecer por la muralla', cuando: 'Sábado, 6:00 a. m.', anfitriona: 'Andrea',
     acceso: 'solo-mujeres', verificacion: 1, cupos: 15,

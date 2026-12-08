@@ -112,7 +112,7 @@ function Afiche({ plan, compacta, fecha, etiqueta }) {
             </span>
           )}
           <span style={{ display: 'block', flex: 1, minHeight: 0, maxHeight: compacta ? '50cqw' : '62cqw', marginRight: compacta ? 0 : '-3cqw' }}>
-            <IlustracionSala sala={plan.sala} />
+            <IlustracionSala sala={plan.sala} dibujo={plan.afiche?.dibujo} />
           </span>
           {compacta && fecha && (
             <span style={{ display: 'block', textAlign: 'center', fontFamily: FONT_DISPLAY, fontStyle: 'italic', fontWeight: 700, fontSize: '8cqw', lineHeight: 1.1, marginTop: '2cqw', ...vino }}>
