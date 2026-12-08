@@ -11,6 +11,7 @@ import { ESPACIO_FLOTANTES } from './constants/flotantes'
 import HistoriaView from './components/views/HistoriaView'
 import DiarioView from './components/views/DiarioView'
 import RondasView from './components/views/RondasView'
+import InicioView from './components/views/InicioView'
 import { TEMPORADA, temporadaVigente, mesTemporada, CIUDAD_KEY, CIUDAD_POR_DEFECTO, ciudadValida } from './constants/curaduria'
 import { borrarReportesViejos } from './lib/curaduria'
 import {
@@ -322,17 +323,16 @@ const datosDeOtraCuenta = (id) => guardadoEstaBloqueado() || (!!duenaLocal() && 
 /*                   APP                       */
 /* ═══════════════════════════════════════════ */
 
-/* ── La puerta que se abre sola ──
-   En la mañana y en la noche (madrugada incluida), Ronda abre en Adentro
-   (tus rituales); en la tarde, en Afuera. Las franjas salen de
-   franjaDelDia (helpers.js). La usuaria puede fijar una puerta desde
-   "Cambiar"; se guarda en este dispositivo. */
+/* ── Dónde abre Ronda ──
+   Por defecto, en Inicio: las tres puertas (Afuera, Adentro, Juntas). La
+   hora ya no decide por ella: marca la puerta del momento con un sello
+   (InicioView). La usuaria puede fijar una sección desde Perfil o desde
+   "Cambiar"; se guarda en este dispositivo ('auto' es Inicio). */
 const PUERTA_KEY = 'ronda_puerta'
 function puertaInicial() {
   const fija = load(PUERTA_KEY, 'auto')
   if (['rondas', 'ahora', 'juntas'].includes(fija)) return { view: fija, motivo: 'elegida' }
-  const franja = franjaDelDia()
-  return { view: franja === 'tarde' ? 'rondas' : 'ahora', motivo: franja }
+  return { view: 'inicio', motivo: null }
 }
 
 function App() {
@@ -1836,7 +1836,7 @@ function App() {
   }, [showPanic])
 
   const PUERTAS = [
-    { id: 'auto', label: 'Según mi momento' },
+    { id: 'auto', label: 'Inicio' },
     { id: 'rondas', label: 'Afuera' },
     { id: 'ahora', label: 'Adentro' },
     { id: 'juntas', label: 'Juntas' },
@@ -1846,11 +1846,12 @@ function App() {
     try { save(PUERTA_KEY, id) } catch { /* sin almacenamiento: vale solo por hoy */ }
     setPuertaGuardada(id)
     const elegida = PUERTAS.find(op => op.id === id)
-    if (navegar && id !== 'auto' && id !== view) openModule(id)
+    const destino = id === 'auto' ? 'inicio' : id
+    if (navegar && destino !== view) openModule(destino)
     setEligiendoPuerta(false)
     setMotivoPuerta(null)
     setAvisoPuerta(id === 'auto'
-      ? 'Listo. Ronda abrirá según tu momento del día.'
+      ? 'Listo. Ronda abrirá en el inicio.'
       : `Listo. Ronda abrirá en ${elegida?.label || 'esa sección'}.`)
     // El aviso se va solo para no tapar la línea del telón.
     clearTimeout(avisoPuertaTimerRef.current)
@@ -1860,7 +1861,7 @@ function App() {
 
   /* ── Logo ── */
   const logo = (
-    <button onClick={() => openModule('rondas')} aria-label="Ronda: ir a Afuera" style={{ display: 'flex', alignItems: 'center', gap: 9, background: 'none', border: 'none', cursor: 'pointer', padding: 0, minHeight: 44 }}>
+    <button onClick={() => openModule('inicio')} aria-label="Ronda: ir al inicio" style={{ display: 'flex', alignItems: 'center', gap: 9, background: 'none', border: 'none', cursor: 'pointer', padding: 0, minHeight: 44 }}>
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="9.5" fill="none" stroke={C.orquidea} strokeWidth="2" />
         <circle cx="12" cy="12" r="3.5" fill={C.agua} />
@@ -1889,6 +1890,7 @@ function App() {
     // La temporada solo mientras está vigente; después, el texto general (rondas-22).
     if (view === 'rondas') return <div style={estiloTelon}>{temporadaVigente() ? `${mesTemporada()} · ${TEMPORADA.nombre}` : 'Tu ciudad'}</div>
     if (view === 'juntas') return <div style={estiloTelon}>Tu gente</div>
+    if (view === 'inicio') return <div style={estiloTelon}>{getGreeting()}</div>
     if (view === 'perfil') return <div style={estiloTelon}>Tu perfil</div>
     // Al volver, el foco pasa al acceso de la herramienta que se cerró (y se
     // trae a la vista); si no hay, al título de Adentro. Si no, se perdía en <body>.
@@ -5757,6 +5759,10 @@ function App() {
         // solo está el corazón, y el final queda a su lado (finTuRonda).
         paddingBottom: enTuRonda ? ESPACIO_FLOTANTES.finTuRonda : ESPACIO_FLOTANTES.dosConMenu,
       }}>
+        {view === 'inicio' && (
+          <InicioView nombre={profile.name} franja={franjaDelDia()} onEntrar={(id) => { openModule(id); enfocarPantallaNueva() }} />
+        )}
+
         {view === 'rondas' && (
           <RondasView
             user={user}
