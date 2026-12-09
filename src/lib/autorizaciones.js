@@ -61,7 +61,7 @@ export const VERSION_POLITICA = POLITICA
 const versionDe = (tipo) => `${tipo}-${VERSION}`
 
 // El buzón de datos (Decreto 1377, art. 13): ronda-hq/06-legal-y-datos/datos-responsable.json.
-export const CORREO_DATOS = 'dianasilva.londono@gmail.com'
+export const CORREO_DATOS = 'hola@rondahub.com'
 export const URL_POLITICA = '/privacidad.html'
 export const URL_AVISO = '/privacidad.html#aviso'
 

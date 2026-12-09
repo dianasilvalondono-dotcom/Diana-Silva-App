@@ -188,8 +188,8 @@ const textoGrupo = (plan) => {
   return `${base} · ${plan.restantes === 1 ? 'queda 1 cupo' : `quedan ${plan.restantes} cupos`}`
 }
 const textoSinHablar = (v) => (v == null ? null
-  : v ? 'Sí. Puedes ir y solo escuchar.'
-  : 'Aquí se conversa: te invitan a participar.')
+  : v ? 'No. Puedes ir y solo escuchar.'
+  : 'Sí: aquí se conversa y te invitan a participar.')
 const textoAcceso = (a) => (a === 'mixto' ? 'Mixto: mujeres y hombres' : ACCESO[a] || null)
 const zonaDe = (plan) => plan.zona || plan.barrio
 
@@ -236,7 +236,8 @@ function TarjetaPlan({ plan, reservado, onAbrir, compacta = false }) {
       cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: C.navy,
     }}>
       <PortadaPlan plan={plan} compacta={compacta} etiqueta={salaLabel(plan.sala)} fecha={fechaAfiche(plan)} />
-      <span style={{ display: 'block', ...eyebrow(C.oliva), fontSize: compacta ? 11 : 12, letterSpacing: compacta ? '0.08em' : '0.14em', marginTop: 4 }}>{cuandoVisible(plan)}</span>
+      {/* El afiche ya trae el día y la hora; solo la foto necesita la fecha aquí. */}
+      {plan.portada_url && <span style={{ display: 'block', ...eyebrow(C.oliva), fontSize: compacta ? 11 : 12, letterSpacing: compacta ? '0.08em' : '0.14em', marginTop: 4 }}>{cuandoVisible(plan)}</span>}
       <span style={{ display: 'block', margin: compacta ? '4px 0 6px' : '6px 0 8px', fontFamily: FONT_DISPLAY, fontSize: compacta ? 21 : 28, fontWeight: 600, lineHeight: 1.08 }}>
         {plan.titulo}
       </span>
@@ -380,7 +381,7 @@ function HojaPlan({ plan, reservado, ocupado, aviso, onCerrarAviso, onAviso, onC
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
             {precio && <span style={pillPrecio}>{precio}</span>}
-            <span style={pillStyle('verde')}>✓ Organizadora verificada · nivel {plan.verificacion}</span>
+            <span style={pillStyle('verde')}>✓ Organizadora verificada</span>
             {enLinea && <span style={pillStyle('agua')}>{MODALIDAD['en-linea']}</span>}
             {plan.ejemplo && (
               <span style={{ fontSize: 12, fontWeight: 600, borderRadius: 10, padding: '3px 10px', border: `1px solid ${TEXTO_CLARO}`, color: TEXTO_CLARO }}>Ejemplo</span>
@@ -471,7 +472,7 @@ function HojaPlan({ plan, reservado, ocupado, aviso, onCerrarAviso, onAviso, onC
               <FilaDato label="Ruido">{RUIDO[plan.nivel_ruido]}</FilaDato>
               <FilaDato label="Cuánto dura">{textoDuracion(plan.duracion_min)}</FilaDato>
               <FilaDato label="Quién te recibe">{plan.quien_recibe || plan.anfitriona}</FilaDato>
-              <FilaDato label="Sin hablar">{textoSinHablar(plan.sin_hablar)}</FilaDato>
+              <FilaDato label="¿Tengo que hablar?">{textoSinHablar(plan.sin_hablar)}</FilaDato>
               <FilaDato label="Para quién">{textoAcceso(plan.acceso)}</FilaDato>
               <FilaDato label="Qué incluye">{plan.incluye}</FilaDato>
             </dl>
@@ -781,7 +782,7 @@ export default function RondasView({ user, onIrAdentro, filtro: filtroDeApp, onF
       {!cargando && planes.length === 0 && (
         <div style={{
           background: C.card, borderRadius: 20, padding: 22, textAlign: 'center',
-          border: `1px dashed ${C.border}`, color: C.muted, fontSize: 16, lineHeight: 1.5,
+          border: `1px solid ${C.border}`, color: C.muted, fontSize: 16, lineHeight: 1.5,
         }}>
           {textoVacio}
         </div>
@@ -800,7 +801,7 @@ export default function RondasView({ user, onIrAdentro, filtro: filtroDeApp, onF
       }}>
         <span>
           <span style={{ display: 'block', fontFamily: FONT_DISPLAY, fontSize: 22, fontWeight: 600 }}>{salaAcompanamiento.label}</span>
-          <span style={{ fontSize: 14, color: C.muted }}>Ver los planes de {salaAcompanamiento.label} en {ciudadLabel}</span>
+          <span style={{ fontSize: 14, color: C.muted }}>{salaAcompanamiento.desc}, en {ciudadLabel}</span>
         </span>
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke={C.morado} strokeWidth="1.8" strokeLinecap="round" /></svg>
       </button>

@@ -56,7 +56,7 @@ export function BotonEmergencia({ onAbrir, conMenu = false, enBienvenida = false
   )
 }
 
-/* El anillo de Ronda; en pantalla ancha, además la palabra «Tu Ronda». */
+/* Una burbuja de conversación; en pantalla ancha, además la palabra «Tu Ronda». */
 export function BotonTuRonda({ onAbrir, inerte = false }) {
   return (
     <button
@@ -74,8 +74,9 @@ export function BotonTuRonda({ onAbrir, inerte = false }) {
       }}
     >
       <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 28, height: 28, flexShrink: 0 }}>
-        <circle cx="12" cy="12" r="9" fill="none" stroke={C.morado} strokeWidth="2" />
-        <circle cx="12" cy="12" r="3.5" fill={C.morado} />
+        {/* Una burbuja de conversación, no el aro: el aro es el logo y la
+            pestaña Inicio (revisión UX, dic 2026). */}
+        <path d="M4 5h16v11H9l-5 4z" fill="none" stroke={C.morado} strokeWidth="2" strokeLinejoin="round" />
       </svg>
       <span aria-hidden="true" className="flotante-nombre">Tu Ronda</span>
     </button>

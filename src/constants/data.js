@@ -30,59 +30,51 @@ export const TOOLKIT_CATS = [
   { id: 'otro',       emoji: '', label: 'Otros',         color: '#592147' },
 ]
 
-/* ── Mood-based recommendations ── */
+/* ── Mood-based recommendations ──
+   Solo prácticas de Ronda, en español y sin enlaces externos (dic 2026: las
+   anteriores eran pódcasts y canciones en inglés). Las de los días buenos
+   invitan a salir: Ronda es para volver a la vida real. */
 export const MOOD_RECS = {
   0: {
     label: 'Te abrazo desde aquí', color: '#592147',
     items: [
-      { type: 'podcast', title: 'Mel Robbins — "How to Stop Feeling So Overwhelmed"', url: 'https://open.spotify.com/show/5bGsRbA3MXzP8FpbEuFJRa' },
-      { type: 'podcast', title: 'Jay Shetty — "How to Heal a Broken Heart"', url: 'https://open.spotify.com/show/5EqqB52m2bsr4k1Ii7sStc' },
-      { type: 'musica', title: '🎵 "Rise Up" — Andra Day', url: 'https://open.spotify.com/track/0tBbt8CrmxbjRP0pueQkyU' },
-      { type: 'musica', title: '🎵 "Fight Song" — Rachel Platten', url: 'https://open.spotify.com/track/7o2CTH4ctstm8TNelqjb51' },
-      { type: 'habito', title: 'Respira 4-7-8: Inhala 4s, sostén 7s, exhala 8s' },
-      { type: 'habito', title: 'Escribe 3 cosas por las que estás agradecida' },
-      { type: 'habito', title: 'Sal a caminar 5 minutos — solo respira' },
+      { type: 'habito', title: 'Respira 4-7-8: inhala 4 segundos, sostén 7, exhala 8' },
+      { type: 'habito', title: 'Escribe tres cosas que hoy, aun así, estuvieron bien' },
+      { type: 'habito', title: 'Sal a caminar cinco minutos, sin el celular' },
+      { type: 'habito', title: 'Escríbele a una persona de confianza: no tienes que cargarlo sola' },
     ],
     programa: 'tusa',
   },
   1: {
-    label: 'Un empujoncito de energía', color: '#726D2D',
+    label: 'Un empujoncito', color: '#726D2D',
     items: [
-      { type: 'podcast', title: 'Mel Robbins — "The 5 Second Rule"', url: 'https://open.spotify.com/show/5bGsRbA3MXzP8FpbEuFJRa' },
-      { type: 'podcast', title: 'Brené Brown — "Unlocking Us"', url: 'https://open.spotify.com/show/4P86ZzHf7EOlRG7do9jkXm' },
-      { type: 'musica', title: '🎵 "Happy" — Pharrell Williams', url: 'https://open.spotify.com/track/60nZcImufyMA1MKQY3dcCH' },
-      { type: 'habito', title: '1 minuto de baile — pon tu canción favorita' },
-      { type: 'habito', title: 'Haz una lista de 3 cosas que sí puedes controlar hoy' },
+      { type: 'habito', title: 'Haz una lista de tres cosas que sí puedes controlar hoy' },
+      { type: 'habito', title: 'Pon tu canción favorita y muévete un minuto' },
+      { type: 'habito', title: 'Guarda el celular media hora y haz algo con las manos' },
     ],
   },
   2: {
     label: 'Mantén esa energía', color: '#141833',
     items: [
-      { type: 'podcast', title: 'Jay Shetty — "On Purpose: Finding Your Passion"', url: 'https://open.spotify.com/show/5EqqB52m2bsr4k1Ii7sStc' },
-      { type: 'podcast', title: 'TED Talks Daily — "The Power of Vulnerability"', url: 'https://open.spotify.com/show/1VXcH8QHkjRcTCEd88U3ti' },
-      { type: 'musica', title: '🎵 "Don\'t Stop Me Now" — Queen', url: 'https://open.spotify.com/track/5T8EDUDqKcs6OSOwEsfqG7' },
-      { type: 'habito', title: 'Medita 5 minutos — enfócate en tu respiración' },
-      { type: 'habito', title: 'Escríbele a alguien que quieres y dile que la amas' },
+      { type: 'habito', title: 'Escríbele a alguien que quieres y díselo' },
+      { type: 'habito', title: 'Mira los planes de esta semana en Afuera' },
+      { type: 'habito', title: 'Respira cinco minutos con atención en tu cuerpo' },
     ],
   },
   3: {
-    label: 'Aprovecha tu buena vibra', color: '#91946E',
+    label: 'Aprovecha tu buen día', color: '#726D2D',
     items: [
-      { type: 'podcast', title: 'Lewis Howes — "The School of Greatness"', url: 'https://open.spotify.com/show/07GQhOZboEZOE1ysnFLipT' },
-      { type: 'libro', title: '📚 "Atomic Habits" — James Clear', url: 'https://www.amazon.com/Atomic-Habits-James-Clear/dp/0735211299' },
-      { type: 'musica', title: '🎵 "Walking on Sunshine" — Katrina & The Waves', url: 'https://open.spotify.com/track/05wIrZSwuaVWhcv5FfqeH0' },
-      { type: 'habito', title: 'Haz journaling de gratitud — 5 cosas increíbles de hoy' },
-      { type: 'habito', title: 'Planifica algo lindo para mañana' },
+      { type: 'habito', title: 'Aparta un cupo en un plan de Afuera: hoy te queda fácil' },
+      { type: 'habito', title: 'Escribe cinco cosas buenas de hoy' },
+      { type: 'habito', title: 'Planea algo lindo para mañana' },
     ],
   },
   4: {
-    label: '¡Estás brillando!', color: '#726D2D',
+    label: 'Estás brillando', color: '#592147',
     items: [
-      { type: 'podcast', title: 'Tony Robbins — "Unleash the Power Within"', url: 'https://open.spotify.com/show/6fZXOzfGDmPzIEMl8qzmmq' },
-      { type: 'tedtalk', title: '🎤 "Your Body Language Shapes Who You Are" — Amy Cuddy', url: 'https://www.ted.com/talks/amy_cuddy_your_body_language_may_shape_who_you_are' },
-      { type: 'musica', title: '🎵 "Run the World (Girls)" — Beyoncé', url: 'https://open.spotify.com/track/0MBr7DLYRJtAcefJBkhEtd' },
-      { type: 'habito', title: 'Reto: haz algo que te dé miedo hoy — crece' },
-      { type: 'habito', title: 'Comparte tu energía — ayuda a alguien hoy' },
+      { type: 'habito', title: 'Invita a alguien nuevo a un plan' },
+      { type: 'habito', title: 'Haz hoy algo que te dé un poquito de miedo' },
+      { type: 'habito', title: 'Ayuda a alguien con algo concreto' },
     ],
   },
 }
@@ -167,7 +159,7 @@ export const PROGRAMAS = [
       { day: 4, title: 'Respira y mueve', task: '5 respiraciones profundas + 5 sentadillas. Conecta la respiración con el movimiento.' },
       { day: 5, title: 'Yoga de 10 minutos', task: 'Busca "yoga suave 10 minutos" en YouTube. Déjate guiar. Fluye.' },
       { day: 6, title: 'Sube la intensidad', task: '15 minutos de lo que quieras: caminar rápido, bici, bailar, nadar. Tú eliges.' },
-      { day: 7, title: 'Tu ritual de movimiento', task: 'Escribe cuándo y cómo vas a moverte esta semana. Ya no es un plan — es tu ritual.' },
+      { day: 7, title: 'Tu ritual de movimiento', task: 'Escribe cuándo y cómo vas a moverte esta semana. Ya no es un plan: es tu ritual.' },
     ],
   },
   {
@@ -178,7 +170,7 @@ export const PROGRAMAS = [
       { day: 2, title: 'Gratitud a Dios', task: 'Escribe 3 cosas por las que le das gracias hoy. Las más simples son las más poderosas.' },
       { day: 3, title: 'Lee algo que te nutra', task: 'Un salmo, una oración, un texto espiritual. Lo que conecte con tu fe. 5 minutos.' },
       { day: 4, title: 'Suelta el control', task: 'Escribe: "Hoy entrego lo que no puedo controlar." Respira y suelta.' },
-      { day: 5, title: 'Perdona a alguien', task: 'No por ellos — por ti. Escribe su nombre y di: "Te libero y me libero."' },
+      { day: 5, title: 'Perdona a alguien', task: 'No por ellos, por ti. Escribe su nombre y di: "Te libero y me libero."' },
       { day: 6, title: 'Acto de servicio', task: 'Haz algo bueno por alguien sin esperar nada. Dar es la forma más pura de orar.' },
       { day: 7, title: 'Tu oración personal', task: 'Escribe tu propia oración. No tiene que ser perfecta. Solo tiene que ser tuya.' },
     ],
@@ -189,7 +181,7 @@ export const PROGRAMAS = [
     days: [
       { day: 1, title: 'Tu nombre primero', task: 'Hoy no eres "la mamá de...". Escribe: "Mi nombre es ___ y hoy me elijo."' },
       { day: 2, title: '15 minutos solo para ti', task: 'Léete algo, toma un café en silencio, respira. 15 minutos que son tuyos.' },
-      { day: 3, title: 'Pide ayuda', task: 'Delega UNA cosa hoy. Pedir ayuda no es debilidad — es inteligencia.' },
+      { day: 3, title: 'Pide ayuda', task: 'Delega UNA cosa hoy. Pedir ayuda no es debilidad: es inteligencia.' },
       { day: 4, title: 'Mueve tu cuerpo', task: '10 minutos. Camina, estira, baila con tus hijos. Tu cuerpo te extraña.' },
       { day: 5, title: 'Suelta la culpa', task: 'Escribe: "Soy buena mamá aunque no sea perfecta. Mi amor basta."' },
       { day: 6, title: 'Reconéctate con tu sueño', task: '¿Qué querías ser antes de ser mamá? Escríbelo. Ese sueño sigue vivo.' },
@@ -215,7 +207,7 @@ export const PROGRAMAS = [
     days: [
       { day: 1, title: 'Háblate bonito', task: 'Hoy cada vez que te critiques, para y di: "¿Le diría esto a mi mejor amiga?"' },
       { day: 2, title: 'Date un regalo', task: 'Algo pequeño: flores, un café especial, un baño largo. Consiéntete sin razón.' },
-      { day: 3, title: 'Escribe lo que admiras de ti', task: '5 cualidades tuyas. No físicas — de tu esencia. Lo que te hace única.' },
+      { day: 3, title: 'Escribe lo que admiras de ti', task: '5 cualidades tuyas. No físicas: de tu esencia. Lo que te hace única.' },
       { day: 4, title: 'Pon un límite', task: 'Di "no" a algo que no quieres. Cada límite es un acto de amor propio.' },
       { day: 5, title: 'Descanso sin culpa', task: 'Descansa hoy sin sentir que deberías estar produciendo. Descansar es productivo.' },
       { day: 6, title: 'Cita contigo misma', task: 'Sal sola. Al cine, a comer, a caminar. Disfruta tu propia compañía.' },
@@ -234,7 +226,7 @@ export const PLAN_PAGO = 'Ronda+'
 /* ── Programas Premium (21 días) ── */
 export const PROGRAMAS_PREMIUM = [
   {
-    id: 'despertar21', title: 'Despertar — 21 días para crear tu hábito',
+    id: 'despertar21', title: 'Despertar: 21 días para crear tu hábito',
     desc: '3 semanas para sembrar, construir e integrar el hábito que va a cambiar tu vida. Una práctica al día.',
     color: '#726D2D', duration: '21 días',
     phases: [
@@ -244,21 +236,21 @@ export const PROGRAMAS_PREMIUM = [
     ],
     days: [
       /* === SEMANA 1: SEMBRAR — Despertar tu cerebro al cambio === */
-      { day: 1, title: 'Tu intención', dim: 'emocional', task: 'Escribe en una frase: ¿qué quiero sentir al final de estos 21 días? Esa es tu brújula.', prompt: '¿Qué estoy buscando realmente con este cambio?', neuro: 'Cuando escribes una intención, activas tu corteza prefrontal — la parte del cerebro que planifica y toma decisiones. Estás literalmente programando tu GPS interno.' },
+      { day: 1, title: 'Tu intención', dim: 'emocional', task: 'Escribe en una frase: ¿qué quiero sentir al final de estos 21 días? Esa es tu brújula.', prompt: '¿Qué estoy buscando realmente con este cambio?', neuro: 'Cuando escribes una intención, activas tu corteza prefrontal, la parte del cerebro que planifica y toma decisiones. Estás literalmente programando tu GPS interno.' },
       { day: 2, title: 'Respira y llega', dim: 'espiritual', task: 'Respiración 4-7-8: inhala 4s, sostén 7s, exhala 8s. Repite 3 veces. Estás aquí.', prompt: '¿Cuándo fue la última vez que me sentí en paz?', neuro: 'La respiración lenta activa tu nervio vago y apaga la respuesta de "pelear o huir". En 60 segundos puedes cambiar tu estado nervioso de estrés a calma.' },
       { day: 3, title: 'Mueve tu cuerpo', dim: 'fisico', task: 'Estira tu cuerpo 2 minutos. Cuello, hombros, espalda. Tu cuerpo guarda todo.', prompt: '¿Dónde siento tensión en mi cuerpo hoy?', neuro: 'El movimiento libera BDNF (factor neurotrófico), que es como fertilizante para tu cerebro. Mover el cuerpo literalmente hace crecer nuevas neuronas.' },
-      { day: 4, title: 'Observa tu mente', dim: 'mental', task: 'Por 1 minuto, solo observa tus pensamientos. No los juzgues. Solo míralos pasar.', prompt: '¿Qué pensamientos se repiten más en mi cabeza?', neuro: 'Observar tus pensamientos sin reaccionar fortalece tu corteza prefrontal. Es como hacer pesas para tu cerebro — se llama metacognición.' },
-      { day: 5, title: '3 gratitudes', dim: 'emocional', task: 'Escribe 3 cosas por las que estás agradecida hoy. Pueden ser pequeñas.', prompt: '¿Qué tengo hoy que antes soñaba con tener?', neuro: 'La gratitud entrena tu atención para registrar lo bueno — y lo que tu atención repite, tu cerebro lo fortalece. Eso es neuroplasticidad.' },
+      { day: 4, title: 'Observa tu mente', dim: 'mental', task: 'Por 1 minuto, solo observa tus pensamientos. No los juzgues. Solo míralos pasar.', prompt: '¿Qué pensamientos se repiten más en mi cabeza?', neuro: 'Observar tus pensamientos sin reaccionar fortalece tu corteza prefrontal. Es como hacer pesas para tu cerebro: se llama metacognición.' },
+      { day: 5, title: '3 gratitudes', dim: 'emocional', task: 'Escribe 3 cosas por las que estás agradecida hoy. Pueden ser pequeñas.', prompt: '¿Qué tengo hoy que antes soñaba con tener?', neuro: 'La gratitud entrena tu atención para registrar lo bueno, y lo que tu atención repite, tu cerebro lo fortalece. Eso es neuroplasticidad.' },
       { day: 6, title: 'Conexión espiritual', dim: 'espiritual', task: 'Dedica 2 minutos a lo que te conecta: oración, naturaleza, silencio, música.', prompt: '¿Qué me hace sentir que soy parte de algo más grande?', neuro: 'La conexión espiritual activa la red neuronal por defecto, que procesa el sentido de vida y pertenencia. Tu cerebro necesita estos momentos.' },
       { day: 7, title: 'Revisa tu semana', dim: 'mental', task: 'Mira atrás: 6 días cumplidos. Escribe qué fue fácil y qué difícil.', prompt: '¿Qué aprendí de mí esta semana?', neuro: 'La reflexión activa la consolidación de memoria. Al revisar tu semana, tu hipocampo convierte las experiencias en aprendizaje permanente.' },
 
       /* === SEMANA 2: CONSTRUIR — Crear las conexiones neuronales === */
-      { day: 8, title: 'Define tu hábito', dim: 'mental', task: 'Escoge 1 hábito que quieres para siempre. Escríbelo claro: "Yo hago X cada día a las Y".', prompt: '¿Por qué este hábito y no otro? ¿Qué cambia si lo logro?', neuro: 'Un hábito claro y específico activa los ganglios basales — la zona del cerebro que automatiza comportamientos. Mientras más específico, más fácil de automatizar.' },
+      { day: 8, title: 'Define tu hábito', dim: 'mental', task: 'Escoge 1 hábito que quieres para siempre. Escríbelo claro: "Yo hago X cada día a las Y".', prompt: '¿Por qué este hábito y no otro? ¿Qué cambia si lo logro?', neuro: 'Un hábito claro y específico activa los ganglios basales, la zona del cerebro que automatiza comportamientos. Mientras más específico, más fácil de automatizar.' },
       { day: 9, title: 'Tu ancla neuronal', dim: 'emocional', task: 'Conecta tu hábito a algo que ya haces. Ejemplo: "Después de mi café, medito 2 min."', prompt: '¿A qué momento del día puedo anclar este nuevo hábito?', neuro: 'Esto se llama "apilar hábitos": conectas una red neuronal nueva a una que ya existe. Es como colgar una hamaca de dos árboles que ya están firmes.' },
-      { day: 10, title: 'Hazlo ridículamente fácil', dim: 'fisico', task: 'Reduce tu hábito a 1 minuto. Si es ir al gimnasio, ponte los tenis. Si es leer, abre el libro. Solo eso.', prompt: '¿Cuál es la versión más pequeña de mi hábito que puedo hacer sin excusas?', neuro: 'Tu cerebro resiste el cambio grande (homeostasis). Pero cambios pequeños pasan por debajo del radar de la amígdala — no activan el miedo al cambio.' },
-      { day: 11, title: 'Celebra cada vez', dim: 'emocional', task: 'Cada vez que hagas tu hábito hoy, sonríe y dite "¡Eso!". La celebración crea dopamina.', prompt: '¿Cómo me siento cuando cumplo lo que me propongo?', neuro: 'La dopamina no solo es placer — es la señal que le dice a tu cerebro "repite esto". Celebrar después del hábito crea un ciclo de recompensa que te invita a repetirlo.' },
+      { day: 10, title: 'Hazlo ridículamente fácil', dim: 'fisico', task: 'Reduce tu hábito a 1 minuto. Si es ir al gimnasio, ponte los tenis. Si es leer, abre el libro. Solo eso.', prompt: '¿Cuál es la versión más pequeña de mi hábito que puedo hacer sin excusas?', neuro: 'Tu cerebro resiste el cambio grande (homeostasis). Pero cambios pequeños pasan por debajo del radar de la amígdala: no activan el miedo al cambio.' },
+      { day: 11, title: 'Celebra cada vez', dim: 'emocional', task: 'Cada vez que hagas tu hábito hoy, sonríe y dite "¡Eso!". La celebración crea dopamina.', prompt: '¿Cómo me siento cuando cumplo lo que me propongo?', neuro: 'La dopamina no solo es placer: es la señal que le dice a tu cerebro "repite esto". Celebrar después del hábito crea un ciclo de recompensa que te invita a repetirlo.' },
       { day: 12, title: 'Diseña tu entorno', dim: 'fisico', task: 'Haz que tu hábito sea fácil: deja la ropa lista, el libro visible, la app abierta.', prompt: '¿Qué puedo cambiar en mi espacio para que sea más fácil cumplir?', neuro: 'Casi la mitad de tus acciones diarias son hábitos automáticos disparados por tu entorno (Wood, Quinn & Kashy, 2002). Cambia el entorno y cambias el comportamiento sin usar fuerza de voluntad.' },
-      { day: 13, title: 'El día difícil', dim: 'espiritual', task: 'Hoy haz tu hábito aunque no quieras. La consistencia importa más que la perfección.', prompt: '¿Qué me digo a mí misma cuando no tengo ganas?', neuro: 'Cada vez que haces algo difícil, se fortalece tu mielina — la capa que recubre tus conexiones neuronales y las hace más rápidas. La dificultad es el entrenamiento.' },
+      { day: 13, title: 'El día difícil', dim: 'espiritual', task: 'Hoy haz tu hábito aunque no quieras. La consistencia importa más que la perfección.', prompt: '¿Qué me digo a mí misma cuando no tengo ganas?', neuro: 'Cada vez que haces algo difícil, se fortalece tu mielina, la capa que recubre tus conexiones neuronales y las hace más rápidas. La dificultad es el entrenamiento.' },
       { day: 14, title: 'Revisa tu progreso', dim: 'mental', task: '2 semanas. Mira tu registro. ¿Cuántos días cumpliste? Escribe qué sientes.', prompt: '¿En qué he cambiado desde el día 1?', neuro: 'Ver tu progreso visual activa el circuito de recompensa. Un metaanálisis de 138 estudios muestra que monitorear tu progreso aumenta significativamente la probabilidad de lograr tu meta (Harkin et al., 2016).' },
 
       /* === SEMANA 3: INTEGRAR — De hábito a identidad === */
@@ -266,9 +258,9 @@ export const PROGRAMAS_PREMIUM = [
       { day: 16, title: 'Comparte tu camino', dim: 'emocional', task: 'Cuéntale a alguien lo que estás haciendo. La vulnerabilidad crea responsabilidad.', prompt: '¿A quién le puedo contar lo que estoy construyendo?', neuro: 'Hablar sobre tus metas activa neuronas espejo en quien te escucha Y en ti. La conexión social libera oxitocina, que reduce el cortisol (estrés) y fortalece tu compromiso.' },
       { day: 17, title: 'Identidad neuronal', dim: 'mental', task: 'Ya no es "quiero meditar". Es "soy una persona que medita". Escribe: "Yo soy alguien que..."', prompt: '¿Quién me estoy convirtiendo con este hábito?', neuro: 'Cuando cambias tu identidad, activas tu red de autoconcepto en la corteza prefrontal medial. Tu cerebro empieza a filtrar el mundo para confirmar quien ERES, no quien quieres ser.' },
       { day: 18, title: 'Perdónate', dim: 'espiritual', task: 'Si fallaste algún día, está bien. Escribe: "Me perdono por no ser perfecta. Sigo aquí."', prompt: '¿Qué necesito soltar para seguir avanzando?', neuro: 'La autocompasión reduce la actividad de la amígdala (centro del miedo) y activa la corteza prefrontal. Castigarte activa el modo amenaza. Perdonarte activa el modo crecimiento.' },
-      { day: 19, title: 'Tu ritual sagrado', dim: 'espiritual', task: 'Tu hábito ya no es una tarea — es un ritual. Hazlo hoy con intención y presencia.', prompt: '¿Cómo puedo hacer de este hábito algo sagrado para mí?', neuro: 'Los rituales activan la ínsula — la zona del cerebro que conecta cuerpo y emociones. Por eso los rituales se sienten diferentes a las rutinas: involucran todo tu ser.' },
-      { day: 20, title: 'Visualiza tu futuro', dim: 'emocional', task: 'Cierra los ojos 2 min. Imagínate dentro de 60 días con este hábito firme. ¿Cómo te ves?', prompt: '¿Cómo es mi vida cuando este hábito es automático?', neuro: 'La visualización activa las mismas áreas motoras que la acción real. Tu cerebro no distingue bien entre imaginar y hacer — por eso los atletas visualizan antes de competir.' },
-      { day: 21, title: 'Ya eres otra', dim: 'mental', task: 'Escribe una carta a la tú del día 1. Cuéntale todo lo que lograste. Estás lista para sostenerlo.', prompt: '¿Qué le diría a la persona que empezó hace 21 días?', neuro: 'En 21 días tu cerebro ha empezado a construir y fortalecer este camino neuronal. Un hábito tarda en promedio 66 días en volverse automático (Lally et al., 2010) — no es magia de 21 días: es un camino que ya empezaste y que ahora toca sostener.' },
+      { day: 19, title: 'Tu ritual sagrado', dim: 'espiritual', task: 'Tu hábito ya no es una tarea: es un ritual. Hazlo hoy con intención y presencia.', prompt: '¿Cómo puedo hacer de este hábito algo sagrado para mí?', neuro: 'Los rituales activan la ínsula, la zona del cerebro que conecta cuerpo y emociones. Por eso los rituales se sienten diferentes a las rutinas: involucran todo tu ser.' },
+      { day: 20, title: 'Visualiza tu futuro', dim: 'emocional', task: 'Cierra los ojos 2 min. Imagínate dentro de 60 días con este hábito firme. ¿Cómo te ves?', prompt: '¿Cómo es mi vida cuando este hábito es automático?', neuro: 'La visualización activa las mismas áreas motoras que la acción real. Tu cerebro no distingue bien entre imaginar y hacer, por eso los atletas visualizan antes de competir.' },
+      { day: 21, title: 'Ya eres otra', dim: 'mental', task: 'Escribe una carta a la tú del día 1. Cuéntale todo lo que lograste. Estás lista para sostenerlo.', prompt: '¿Qué le diría a la persona que empezó hace 21 días?', neuro: 'En 21 días tu cerebro ha empezado a construir y fortalecer este camino neuronal. Un hábito tarda en promedio 66 días en volverse automático (Lally et al., 2010): no es magia de 21 días: es un camino que ya empezaste y que ahora toca sostener.' },
     ],
   },
 ]
@@ -282,9 +274,9 @@ export const SUGGESTED_HABITS = [
   { name: 'Tomar 8 vasos de agua', dim: 'fisico' },
   { name: 'Respiración consciente 1 min', dim: 'emocional' },
   { name: 'Oración / momento espiritual', dim: 'espiritual' },
-  { name: 'Journaling — escribir reflexión', dim: 'emocional' },
+  { name: 'Escribir una reflexión', dim: 'emocional' },
   { name: 'Estiramiento o yoga 10 min', dim: 'fisico' },
   { name: 'Aprender algo nuevo 15 min', dim: 'mental' },
-  { name: 'Skincare mañana y noche', dim: 'fisico' },
+  { name: 'Cuidar mi piel mañana y noche', dim: 'fisico' },
   { name: 'Celular guardado 1 hora antes de dormir', dim: 'mental' },
 ]
