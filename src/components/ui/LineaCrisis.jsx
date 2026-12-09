@@ -9,7 +9,9 @@ import { C } from '../../constants/colors'
 export default function LineaCrisis({ numero, children, color = C.morado }) {
   return (
     <a href={`tel:${numero}`} style={{
-      display: 'inline', padding: '7px 0', whiteSpace: 'nowrap',
+      // Relleno lateral negativo-compensado: «123» suma 12 px de ancho tocable
+      // sin mover el texto de la frase (WCAG 2.5.8, 24 px mínimo).
+      display: 'inline', padding: '7px 6px', margin: '0 -6px', whiteSpace: 'nowrap',
       color, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 2,
     }}>
       {children}

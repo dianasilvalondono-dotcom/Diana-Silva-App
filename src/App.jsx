@@ -12,7 +12,7 @@ import HistoriaView from './components/views/HistoriaView'
 import DiarioView from './components/views/DiarioView'
 import RondasView from './components/views/RondasView'
 import InicioView from './components/views/InicioView'
-import { TEMPORADA, temporadaVigente, mesTemporada, CIUDAD_KEY, CIUDAD_POR_DEFECTO, ciudadValida } from './constants/curaduria'
+import { TEMPORADA, temporadaVigente, mesTemporada, CIUDAD_KEY, CIUDAD_POR_DEFECTO, ciudadValida, CIUDADES } from './constants/curaduria'
 import { borrarReportesViejos } from './lib/curaduria'
 import {
   DIMS, DIM_POR_DEFECTO, dimValida, DEFAULT_MORNING, DEFAULT_MIDDAY, DEFAULT_NIGHT,
@@ -196,7 +196,7 @@ function BloqueRondaPlus({ tope = TOPE_IA_DIARIO, style }) {
       </ul>
       <p style={p}>La IA de Ronda te da {tope} mensajes al día, sumando Tu Ronda, Crea tu programa y la Comunidad.</p>
       <p style={{ ...p, color: C.text, fontWeight: 700 }}>Hoy {PLAN_PAGO} es para las fundadoras: las primeras 50 cuentas de Ronda.</p>
-      <p style={p}>Con tu cuenta tienes a la mano Ayuda, los 10 programas de 7 días, tus hábitos, tu diario y la Comunidad para leer.</p>
+      <p style={p}>Con tu cuenta tienes a la mano Apoyo, los 10 programas de 7 días, tus hábitos, tu diario y la Comunidad para leer.</p>
     </div>
   )
 }
@@ -248,7 +248,7 @@ function normalizarPrograma(p) {
 /* ── Tu Ronda: conversación y memoria ── */
 // Saludo al abrir el chat. Es de la app, no del modelo (local: no se envía
 // como historial a /api/agent).
-const CHAT_GREETING = { role: 'assistant', local: true, text: '¡Hola! Soy Tu Ronda — tu compañera de camino. ¿Cómo vas hoy? Puedo ayudarte con tus hábitos, sugerirte un programa, o simplemente estar aquí contigo.' }
+const CHAT_GREETING = { role: 'assistant', local: true, text: '¡Hola! Soy Tu Ronda, tu compañera de camino. ¿Cómo vas hoy? Puedo ayudarte con tus hábitos, sugerirte un programa, o simplemente estar aquí contigo.' }
 // La conversación se guarda en este dispositivo ('ronda-chat'): los últimos 30 mensajes.
 const CHAT_KEY = 'ronda-chat'
 const CHAT_MAX = 30
@@ -691,7 +691,8 @@ function App() {
   // Journal
   const [entries, setEntries] = useState(() => load('diana-journal', []))
   const [journalText, setJournalText] = useState('')
-  const [journalMood, setJournalMood] = useState(2)
+  // Sin ánimo marcado de entrada: lo elige ella (null = no eligió).
+  const [journalMood, setJournalMood] = useState(null)
   const [isListening, setIsListening] = useState(false)
   const recognitionRef = useRef(null)
 
@@ -746,6 +747,7 @@ function App() {
   }, [onboarded])
 
   const [onboardStep, setOnboardStep] = useState(0)
+  const [onboardCiudad, setOnboardCiudad] = useState(() => ciudadValida(load(CIUDAD_KEY, CIUDAD_POR_DEFECTO)))
   const [onboardName, setOnboardName] = useState('')
   const [onboardHabits, setOnboardHabits] = useState([])
   const [showFullStory, setShowFullStory] = useState(false)
@@ -1294,7 +1296,7 @@ function App() {
     // en el cuadro el texto que se acaba de guardar.
     stopVoice()
     setJournalText('')
-    setJournalMood(2)
+    setJournalMood(null)
     // Solo la señal: ni el texto ni el ánimo (datos sensibles; la política
     // dice que PostHog nunca recibe tu ánimo).
     track('journal_created')
@@ -1728,7 +1730,7 @@ function App() {
   // vino, a la misma altura, y el foco pasa al botón de Tu Ronda. Devuelve
   // false si no hay a dónde volver (se abrió desde «Pregúntale»).
   const VOLVER_A = { rondas: 'Volver a los planes', juntas: 'Volver a Juntas', perfil: 'Volver a tu perfil', ahora: 'Volver a Adentro' }
-  const VOLVER_A_HERRAMIENTA = { diario: 'Volver al Diario', toolkit: 'Volver al Toolkit', habitos: 'Volver a Hábitos', rutina: 'Volver a Rutina', programas: 'Volver a Rutas' }
+  const VOLVER_A_HERRAMIENTA = { diario: 'Volver al Diario', toolkit: 'Volver a Mis recursos', habitos: 'Volver a Hábitos', rutina: 'Volver a Rutina', programas: 'Volver a Rutas' }
   const textoVolver = (desde) => (desde.view === 'ahora' && VOLVER_A_HERRAMIENTA[desde.subTab]) || VOLVER_A[desde.view] || 'Volver'
   const salirDeTuRonda = () => {
     if (!volverA) return false
@@ -2014,11 +2016,12 @@ function App() {
     }
     return completada ? { prog: completada, completada: true } : null
   })()
+  const tituloAdentro = { margin: '0 0 16px', fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 36, lineHeight: 1.02, color: C.navy }
   const eyebrowAdentro = { fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: C.oliva }
   const ACCESOS = [
     { id: 'diario', label: 'Diario', icon: <path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2zM6 18a2 2 0 0 1 2-2h10M10 8h5" /> },
-    { id: 'toolkit', label: 'Toolkit', icon: <path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" /> },
-    { id: 'ai', label: 'Pregúntale', icon: <path d="M4 5h16v11H9l-5 4z" /> },
+    { id: 'toolkit', label: 'Recursos', icon: <path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" /> },
+    { id: 'ai', label: 'Tu Ronda', icon: <path d="M4 5h16v11H9l-5 4z" /> },
     { id: 'habitos', label: 'Hábitos', icon: <path d="M5 12.5 10 17l9-10" /> },
     { id: 'rutina', label: 'Rutina', icon: <path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" /> },
     { id: 'programas', label: 'Rutas', icon: <path d="M5 19c0-4 3-4 7-7s7-3 7-7M5 19h4M19 5h-4" /> },
@@ -2085,6 +2088,35 @@ function App() {
           {siguienteRutina ? 'Ver tu rutina' : 'Empezar · 2 min'}
         </button>
       </article>
+
+      {/* Los hábitos de hoy, a la vista: los eligió en la bienvenida y la
+          bienvenida promete que los ve cada día aquí (revisión UX, dic 2026). */}
+      {habits.length > 0 && (
+        <section aria-labelledby="adentro-habitos-hoy">
+          <h2 id="adentro-habitos-hoy" style={{ ...eyebrowAdentro, margin: '0 0 8px' }}>
+            Tus hábitos de hoy · {habits.filter(h => checked[h.id]).length} de {habits.length}
+          </h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {habits.slice(0, 5).map(h => (
+              <button key={h.id} type="button" role="checkbox" aria-checked={!!checked[h.id]} onClick={() => toggleHabit(h.id)} style={{
+                display: 'flex', alignItems: 'center', gap: 12, minHeight: 48, padding: '10px 14px', borderRadius: 14,
+                border: `1px solid ${C.border}`, background: C.card, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left',
+              }}>
+                <span aria-hidden="true" style={{
+                  width: 22, height: 22, borderRadius: 6, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: `2px solid ${checked[h.id] ? C.oliva : C.contorno}`, background: checked[h.id] ? C.oliva : 'transparent',
+                }}>{checked[h.id] && UI_ICONS.check('white', 13)}</span>
+                <span style={{ fontSize: 16, fontWeight: 600, color: checked[h.id] ? C.muted : C.navy, textDecoration: checked[h.id] ? 'line-through' : 'none' }}>{h.name}</span>
+              </button>
+            ))}
+          </div>
+          {habits.length > 5 && (
+            <button type="button" onClick={() => abrirAcceso('habitos')} style={{ background: 'none', border: 'none', minHeight: 44, padding: 0, marginTop: 4, color: C.morado, fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+              Ver todos tus hábitos ({habits.length})
+            </button>
+          )}
+        </section>
+      )}
 
       <dl style={{ margin: 0, borderTop: '1px solid rgba(20,24,51,0.12)' }}>
         <div style={{ padding: '14px 0', borderBottom: '1px solid rgba(20,24,51,0.12)' }}>
@@ -2224,7 +2256,6 @@ function App() {
       {/* Empty state — invite to pick habits */}
       {habits.length === 0 && (
         <div style={{ background: C.card, borderRadius: 14, padding: 20, textAlign: 'center', boxShadow: SHADOW.sm }}>
-          <div style={{ fontSize: 28, marginBottom: 8, color: C.gold, opacity: 0.5 }}>●</div>
           <div style={{ fontSize: 19, fontWeight: 700, color: C.text, marginBottom: 6, fontFamily: FONT }}>
             Escoge tus hábitos
           </div>
@@ -2341,7 +2372,7 @@ function App() {
         </div>
       ) : (
         <button id="habito-agregar" onClick={() => setShowAddHabit(true)} style={{
-          padding: 12, borderRadius: 12, border: `2px dashed ${C.contorno}`, background: 'transparent',
+          padding: 12, borderRadius: 12, border: `2px solid ${C.contorno}`, background: 'transparent',
           color: C.rose, fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
         }}>
           + Agregar hábito
@@ -2627,7 +2658,7 @@ function App() {
       <div style={{ background: C.card, borderRadius: 18, padding: 20, boxShadow: '0 2px 12px rgba(0,0,0,0.06)', border: `1px solid ${C.gold}30` }}>
         <div style={{ fontSize: 20, fontWeight: 800, color: C.gold, marginBottom: 4 }}>Ritual de noche</div>
         <div style={{ fontSize: 19, color: C.muted, marginBottom: 14, lineHeight: 1.5 }}>
-          Planifica tu mañana para soltar la ansiedad de hoy. Escribir lo que viene te ayuda a descansar.
+          Escribe lo que viene mañana y suéltalo por hoy: así se descansa mejor.
         </div>
 
         {/* What I accomplished today */}
@@ -2717,10 +2748,9 @@ function App() {
   const programasView = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* Header */}
-      <div style={{ background: C.morado, borderRadius: 20, padding: 22, color: 'white' }}>
-        <div id="rutas-titulo" tabIndex={-1} style={{ fontSize: 22, fontWeight: 700, fontFamily: FONT, outline: 'none' }}>Rutas</div>
-        <div style={{ fontSize: 19, opacity: 0.85, marginTop: 4 }}>Caminos paso a paso para crecer y brillar</div>
-        <div style={{ fontSize: 19, marginTop: 6, opacity: 0.7 }}>Una práctica al día. Tu transformación.</div>
+      <div>
+        <h1 id="rutas-titulo" tabIndex={-1} style={{ ...tituloAdentro, margin: 0, outline: 'none' }}>Rutas</h1>
+        <p style={{ margin: '8px 0 0', fontSize: 17, lineHeight: 1.5, color: C.muted }}>Siete días, una práctica corta al día, para lo que estás viviendo.</p>
       </div>
 
       {/* Active programs */}
@@ -3050,10 +3080,11 @@ function App() {
   const toolkitView = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* Header */}
-      <div style={{ background: C.morado, borderRadius: 20, padding: 20, color: 'white' }}>
-        <div style={{ fontSize: 22, fontWeight: 700, fontFamily: FONT }}>Mi Toolkit</div>
-        <div style={{ fontSize: 19, opacity: 0.85, marginTop: 4 }}>Tus recursos de crecimiento, todo en un lugar</div>
-        <div style={{ fontSize: 19, marginTop: 8, opacity: 0.7 }}>{toolkitItems.length} {toolkitItems.length === 1 ? 'recurso guardado' : 'recursos guardados'}</div>
+      <div>
+        <h1 style={{ ...tituloAdentro, margin: 0 }}>Mis recursos</h1>
+        <p style={{ margin: '8px 0 0', fontSize: 17, lineHeight: 1.5, color: C.muted }}>
+          Los libros, pódcasts y cursos que te sirven, en un solo lugar. {toolkitItems.length} {toolkitItems.length === 1 ? 'guardado' : 'guardados'}.
+        </p>
       </div>
 
       {/* Category chips with counts. aria-pressed dice cuál está activo (toolkit-16). */}
@@ -3156,7 +3187,7 @@ function App() {
           if (filtroToolkit !== 'todas') setNewToolCat(filtroToolkit)
           setShowAddTool(true)
         }} style={{
-          padding: 14, borderRadius: 12, border: `2px dashed ${C.contorno}`, background: 'transparent',
+          padding: 14, borderRadius: 12, border: `2px solid ${C.contorno}`, background: 'transparent',
           color: C.rose, fontSize: 19, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
         }}>
           + Agregar recurso
@@ -3220,7 +3251,7 @@ function App() {
         <div style={{ textAlign: 'center', padding: 40, color: C.subtle }}>
           {/* Sin el punto decorativo: el círculo queda solo en el logo (toolkit-20) */}
           <div style={{ fontSize: 19, fontWeight: 600 }}>
-            {filtroToolkit === 'todas' ? 'Tu toolkit está vacío' : 'No hay recursos en esta categoría'}
+            {filtroToolkit === 'todas' ? 'Todavía no guardas recursos' : 'No hay recursos en esta categoría'}
           </div>
           <div style={{ fontSize: 20, marginTop: 4 }}>Agrega tus podcasts, libros, cursos y más</div>
         </div>
@@ -3390,6 +3421,8 @@ function App() {
   // Hora de una publicación: relativa desde createdAt. Las guardadas antes no
   // lo tienen, pero su id es 'u' + Date.now(); los ejemplos traen su texto.
   const horaPost = (post) => {
+    // Los ejemplos no llevan hora: «Hace 2 horas» en un ejemplo es inventado.
+    if (post.example) return null
     const ts = post.createdAt ?? (/^u\d+$/.test(post.id) ? Number(post.id.slice(1)) : null)
     return ts ? formatRelative(ts) : post.time
   }
@@ -3532,7 +3565,9 @@ function App() {
   }
   // "1 te acompaña", "24 te acompañan" (juntas-15).
   const textoAcompanan = (post) => {
-    const n = (post.hearts || 0) + (boardHearts[post.id] ? 1 : 0)
+    // En los ejemplos no se muestran contadores inventados: solo el tuyo.
+    const n = (post.example ? 0 : (post.hearts || 0)) + (boardHearts[post.id] ? 1 : 0)
+    if (n === 0) return 'Te acompaño'
     return n === 1 ? '1 te acompaña' : `${n} te acompañan`
   }
 
@@ -3614,7 +3649,7 @@ function App() {
           if (isPremium && !iaOk) { pedirIAComunidad(); return }
           setBoardShowForm(true); enfocarDespues('board-texto', { centrar: true })
         }} style={{
-          padding: '14px 18px', borderRadius: 16, border: `2px dashed ${C.roseLight}`,
+          padding: '14px 18px', borderRadius: 16, border: `2px solid ${C.roseLight}`,
           background: C.card, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
         }}>
           <div style={{ fontSize: 20, color: C.muted }}>¿Qué necesitas hoy? Escribe aquí...</div>
@@ -3686,7 +3721,7 @@ function App() {
       {filteredBoardPosts.length === 0 && (
         <div style={{
           textAlign: 'center', padding: 24, background: C.card, borderRadius: 16,
-          border: `1.5px dashed ${C.border}`,
+          border: `1.5px solid ${C.border}`,
         }}>
           <div style={{ fontSize: 19, color: C.muted, lineHeight: 1.5 }}>
             Aún no hay publicaciones en {(BOARD_CATS.find(c => c.id === boardFilter) || {}).label}. Puedes escribir la primera aquí arriba.
@@ -3716,7 +3751,7 @@ function App() {
               }}>🔒</div>
               <div>
                 <div style={{ fontSize: 19, fontWeight: 700, color: C.text }}>Anónima</div>
-                <div style={{ fontSize: 19, color: C.subtle }}>{horaPost(post)}</div>
+                {horaPost(post) && <div style={{ fontSize: 19, color: C.subtle }}>{horaPost(post)}</div>}
               </div>
             </div>
             <span style={{
@@ -3767,7 +3802,7 @@ function App() {
           {post.awaitingGuia && (!post.replies || post.replies.length === 0) && (
             <div style={{
               marginTop: 14, padding: 14, borderRadius: 14,
-              background: `${C.teal}08`, border: `1px dashed ${C.teal}40`,
+              background: `${C.teal}08`, border: `1px solid ${C.teal}40`,
               display: 'flex', alignItems: 'center', gap: 10,
             }}>
               <div style={{
@@ -3785,7 +3820,7 @@ function App() {
           {post.guiaFallo && !post.awaitingGuia && (!post.replies || post.replies.length === 0) && (
             <div role="status" style={{
               marginTop: 14, padding: 14, borderRadius: 14,
-              background: C.cream, border: `1px dashed ${C.contorno}`,
+              background: C.cream, border: `1px solid ${C.contorno}`,
               display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10,
             }}>
               <div style={{ fontSize: 17, color: C.text, lineHeight: 1.5 }}>
@@ -3872,17 +3907,17 @@ function App() {
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: 4 }}>
         <div style={{ fontSize: 19, fontWeight: 700, color: C.gold, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>
-          Acompañamiento
+          Profesionales
         </div>
         <div style={{ fontSize: 20, fontWeight: 700, color: C.text, fontFamily: FONT, lineHeight: 1.3 }}>
-          Mujeres que te acompañan en el camino
+          Profesionales del bienestar en tu ciudad
         </div>
       </div>
 
       {/* Coming soon */}
       <div style={{
         textAlign: 'center', padding: 48, background: C.card, borderRadius: 20,
-        border: `1.5px dashed ${C.border}`,
+        border: `1.5px solid ${C.border}`,
       }}>
         <div style={{ fontSize: 40, marginBottom: 12, color: C.teal, opacity: 0.3 }}>●</div>
         <div style={{ fontSize: 22, fontWeight: 700, color: C.text, fontFamily: FONT, marginBottom: 8 }}>
@@ -4653,9 +4688,29 @@ function App() {
         </div>
       </div>
 
-      {/* Membership — Yo soy Ronda: el plan de ella, y sin Ronda+ el muro honesto */}
+      {/* Cómo funciona Ronda: lo que una usuaria nueva busca cuando toca
+          «Ayuda» en otras apps (revisión UX, dic 2026). Solo lo que la app
+          hace hoy. */}
+      <section aria-labelledby="perfil-como-funciona" style={{ background: C.card, borderRadius: 16, padding: 18, boxShadow: SHADOW.sm }}>
+        <h2 id="perfil-como-funciona" style={{ margin: '0 0 10px', fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 26, lineHeight: 1.1, color: C.navy }}>Cómo funciona Ronda</h2>
+        <dl style={{ margin: 0 }}>
+          {[
+            ['Afuera', 'Planes pequeños en tu ciudad, elegidos por Ronda. Apartas tu cupo y te llega la dirección.'],
+            ['Adentro', 'Tus hábitos, tu rutina, tu diario y rutas de 7 días. Tu diario y tus check-ins se quedan en tu teléfono.'],
+            ['Juntas', 'La Comunidad: se pregunta sin decir el nombre y responde la Guía IA de Ronda.'],
+            [BOTON_AYUDA, 'Respiración, tus sentidos y las líneas 106 y 123, siempre a un toque desde arriba o desde el corazón.'],
+          ].map(([t, d]) => (
+            <div key={t} style={{ padding: '10px 0', borderTop: `1px solid ${C.border}` }}>
+              <dt style={{ fontSize: 16, fontWeight: 700, color: C.text }}>{t}</dt>
+              <dd style={{ margin: '2px 0 0', fontSize: 16, lineHeight: 1.5, color: C.muted }}>{d}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Membership: el plan de ella, y sin Ronda+ el muro honesto */}
       <div id="perfil-planes" style={{ background: C.card, borderRadius: 16, padding: 18, boxShadow: SHADOW.sm, border: `1px solid ${C.goldLight}` }}>
-        <div id="perfil-planes-titulo" tabIndex={-1} style={{ fontSize: 20, fontWeight: 800, color: C.gold, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.08em', outline: 'none' }}>Yo soy Ronda</div>
+        <div id="perfil-planes-titulo" tabIndex={-1} style={{ fontSize: 20, fontWeight: 800, color: C.gold, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.08em', outline: 'none' }}>Tu plan</div>
         <div style={{ fontSize: 18, color: C.muted, marginBottom: 14 }}>
           {isPremium ? 'Tienes acceso completo a Ronda' : 'Plan actual: Freemium'}
         </div>
@@ -4844,9 +4899,10 @@ function App() {
   )
 
   /* ── Onboarding ──
-     Estos 4 pasos la dejan lista para Adentro, y al terminar la app abre
-     en Inicio, con las tres puertas (lo que promete el último paso). */
+     Cuatro pasos: la promesa, su nombre, su ciudad y, si quiere, hábitos.
+     Al terminar la app abre en Inicio, con las tres puertas. */
   const finishOnboarding = () => {
+    save(CIUDAD_KEY, onboardCiudad)
     if (onboardName.trim()) {
       setProfile(prev => ({ ...prev, name: onboardName.trim() }))
     }
@@ -4873,6 +4929,7 @@ function App() {
     track('onboarding_completed', {
       added_name: !!onboardName.trim(),
       habits_chosen: onboardHabits.length,
+      ciudad: onboardCiudad,
     })
   }
 
@@ -4903,21 +4960,19 @@ function App() {
   )
 
   const onboardSlides = [
-    /* Paso 0 — Bienvenida. Solo la marca y la promesa. Nada de features. */
+    /* Paso 0: la promesa de Ronda, la misma de Inicio (revisión UX, dic 2026). */
     onboardStepShell(0, <>
-      <div style={{ width: 70, height: 70, borderRadius: '50%', border: '3px solid '+C.gold, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
-        <div style={{ width: 22, height: 22, borderRadius: '50%', background: C.gold }} />
+      <div aria-hidden="true" style={{ width: 56, height: 56, borderRadius: '50%', border: `3px solid ${C.morado}`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
+        <div style={{ width: 18, height: 18, borderRadius: '50%', background: C.morado }} />
       </div>
-      <div style={{ fontSize: 36, fontWeight: 400, color: C.text, letterSpacing: '0.15em', fontFamily: FONT, marginBottom: 8 }}>Ronda</div>
-      <div style={{ fontSize: 20, color: C.gold, fontWeight: 600, fontStyle: 'italic', fontFamily: FONT, marginBottom: 32 }}>
-        Creces tú, crecemos todas
-      </div>
-      <div style={{ width: 60, height: 2, background: C.gold, marginBottom: 32, borderRadius: 2 }} />
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: C.text, fontFamily: FONT, lineHeight: 1.4, margin: '0 0 12px' }}>
-        Tu compañera en cada etapa
+      <h1 style={{ margin: 0, fontFamily: FONT, fontWeight: 700, textTransform: 'uppercase', color: C.morado, fontSize: 32, lineHeight: 1.02, letterSpacing: '-0.01em', textWrap: 'balance' }}>
+        La vida pasa afuera de la pantalla
       </h1>
-      <div style={{ fontSize: 16, color: C.muted, lineHeight: 1.7, maxWidth: 300 }}>
-        Vamos a empezar por lo tuyo. Dos preguntas y estás lista.
+      <div style={{ margin: '8px 0 24px', fontFamily: FONT_DISPLAY, fontStyle: 'italic', fontSize: 26, lineHeight: 1.1, color: C.morado }}>
+        y Ronda te ayuda a volver a ella
+      </div>
+      <div style={{ fontSize: 16, color: C.muted, lineHeight: 1.6, maxWidth: 320 }}>
+        Planes pequeños en tu ciudad para conocer gente de verdad, y un rato para ti cuando lo necesites. Tres preguntas y estás lista.
       </div>
     </>),
 
@@ -4938,7 +4993,7 @@ function App() {
         autoFocus
         // Enter pasa al paso siguiente, como "Siguiente". El campo se va con
         // el paso: el foco pasa al título del paso siguiente, no a <body>.
-        onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); irAPasoOnboard(2); enfocarDespues('onboard-habitos-titulo') } }}
+        onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); irAPasoOnboard(2); enfocarDespues('onboard-ciudad-titulo') } }}
         maxLength={40}
         style={{
           width: '100%', maxWidth: 320, padding: '16px 20px', borderRadius: 16,
@@ -4953,13 +5008,33 @@ function App() {
       </div>
     </>),
 
-    /* Paso 2 — Sus primeros hábitos (hasta 3). Que salga del onboarding habiendo HECHO algo. */
+    /* Paso 2: su ciudad, para que Afuera abra con sus planes. */
     onboardStepShell(2, <>
+      <h1 id="onboard-ciudad-titulo" tabIndex={-1} style={{ fontSize: 26, fontWeight: 700, color: C.text, fontFamily: FONT, margin: '0 0 10px', outline: 'none' }}>
+        ¿Dónde quieres hacer planes?
+      </h1>
+      <div style={{ fontSize: 16, color: C.muted, marginBottom: 24, maxWidth: 320, lineHeight: 1.6 }}>
+        Te mostramos los planes de tu ciudad. La cambias cuando quieras en Afuera.
+      </div>
+      <div role="group" aria-labelledby="onboard-ciudad-titulo" style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+        {CIUDADES.map(c => (
+          <button key={c.id} type="button" aria-pressed={onboardCiudad === c.id} onClick={() => setOnboardCiudad(c.id)} style={{
+            minWidth: 140, minHeight: 52, padding: '12px 20px', borderRadius: 16, cursor: 'pointer', fontFamily: 'inherit',
+            border: `2px solid ${onboardCiudad === c.id ? C.morado : C.border}`,
+            background: onboardCiudad === c.id ? C.morado : C.card, color: onboardCiudad === c.id ? '#FFFFFF' : C.text,
+            fontSize: 18, fontWeight: 600,
+          }}>{c.label}</button>
+        ))}
+      </div>
+    </>),
+
+    /* Paso 3: hábitos, opcionales (hasta 3). Los ve cada día en Adentro. */
+    onboardStepShell(3, <>
       <h1 id="onboard-habitos-titulo" tabIndex={-1} style={{ fontSize: 26, fontWeight: 700, color: C.text, fontFamily: FONT, margin: '0 0 10px', maxWidth: '100%', overflowWrap: 'anywhere', outline: 'none' }}>
-        {onboardName.trim() ? `${onboardName.trim()}, elige tus primeros hábitos` : 'Elige tus primeros hábitos'}
+        {onboardName.trim() ? `${onboardName.trim()}, ¿quieres sumar un hábito?` : '¿Quieres sumar un hábito?'}
       </h1>
       <div style={{ fontSize: 16, color: C.muted, marginBottom: 8, maxWidth: 320, lineHeight: 1.6 }}>
-        Hasta tres para empezar. Puedes sumar más cuando quieras.
+        Es opcional. Elige hasta tres y los verás cada día en Adentro.
       </div>
       <div aria-live="polite" style={{ fontSize: 14, fontWeight: 700, color: onboardHabits.length ? C.teal : C.subtle, marginBottom: 20 }}>
         {onboardHabits.length} de 3
@@ -4991,41 +5066,6 @@ function App() {
       </div>
     </>),
 
-    /* Paso 3: qué hay en Adentro. Al terminar aterriza en Inicio. */
-    onboardStepShell(3, <>
-      <div style={{ width: 56, height: 56, borderRadius: '50%', border: `3px solid ${C.gold}`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
-        <div style={{ width: 18, height: 18, borderRadius: '50%', background: C.gold }} />
-      </div>
-      <h1 style={{ fontSize: 24, fontWeight: 700, color: C.text, fontFamily: FONT, margin: '0 0 10px' }}>
-        Esto es Adentro
-      </h1>
-      <div style={{ fontSize: 16, color: C.muted, marginBottom: 26, maxWidth: 310, lineHeight: 1.6 }}>
-        Es tu pantalla del día: tus hábitos, tu rutina, tu diario y tus rutas.
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 330 }}>
-        {[
-          { title: 'Tus hábitos', desc: 'Márcalos cada día y mira tu racha crecer.', color: C.gold },
-          { title: 'Tu rutina', desc: 'Mañana, mediodía y noche, a tu medida.', color: C.teal },
-          { title: 'Tu diario', desc: 'Escribe cómo te fue. Solo tú lo lees.', color: C.rose },
-          { title: 'Tus rutas', desc: 'Caminos de 7 días, una práctica al día.', color: C.mint },
-        ].map((item, i) => (
-          <div key={i} style={{ background: C.card, borderRadius: 14, padding: '14px 16px', boxShadow: SHADOW.sm, textAlign: 'left', display: 'flex', gap: 14, alignItems: 'center', borderLeft: '3px solid '+item.color }}>
-            <div style={{ width: 36, height: 36, borderRadius: '50%', background: item.color+'20', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <div style={{ width: 14, height: 14, borderRadius: '50%', background: item.color }} />
-            </div>
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>{item.title}</div>
-              <div style={{ fontSize: 13, color: C.muted, marginTop: 2, lineHeight: 1.5 }}>{item.desc}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div style={{ fontSize: 14, color: C.subtle, marginTop: 20, maxWidth: 300, lineHeight: 1.6 }}>
-        Al terminar llegas al inicio: desde ahí entras a Afuera, Adentro y Juntas.
-      </div>
-      {/* "Comenzar mi Ronda" va en la barra de abajo, junto a Atrás: así
-          siempre se ve y nada se le encima (bienvenida-2, bienvenida-7). */}
-    </>),
   ]
 
   /* ── Panic Modal — Full Crisis Support ──
@@ -5050,7 +5090,7 @@ function App() {
   ]
 
   const panicModal = showPanic && (
-    <div ref={panicRef} role="dialog" aria-modal="true" aria-label={panicOrigen === 'pausa' ? 'Pausa' : 'Ayuda'} style={{
+    <div ref={panicRef} role="dialog" aria-modal="true" aria-label={panicOrigen === 'pausa' ? 'Pausa' : BOTON_AYUDA} style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
       background: panicScreen === 'breathe'
         ? (breathePhase === 'inhale' ? '#141833'
@@ -5110,8 +5150,7 @@ function App() {
               // El mismo nombre que en la ruta "Encontrar mi calma" (data.js), con el
               // 5-4-3-2-1 que no se parte de renglón.
               { id: 'ground', title: 'Tus sentidos: 5-\u20604-\u20603-\u20602-\u20601', sub: 'Vuelve al presente, aquí y ahora', color: '#E3E5D3' },
-              { id: 'dbt', title: 'Habilidades DBT', sub: 'TIPP · STOP · Acción Opuesta · Aceptación Radical', color: '#D6BFDD' },
-              { id: 'accept', title: 'Aceptación Radical', sub: 'Soltar la lucha. Abrazar lo que es.', color: '#141833' },
+              { id: 'dbt', title: 'Bajar la intensidad', sub: 'Cuatro prácticas cortas para cuando todo pesa', color: '#D6BFDD' },
             ].map(opt => (
               <button key={opt.id} onClick={() => {
                 setPanicScreen(opt.id)
@@ -5174,9 +5213,9 @@ function App() {
             </div>
 
             <div style={{ fontSize: 20, color: '#E3E5D3', textAlign: 'center', marginBottom: 8 }}>
-              {breathePhase === 'inhale' ? '4 segundos — llena tu pecho de aire' :
-               breathePhase === 'hold' ? '7 segundos — el aire te sostiene' :
-               '8 segundos — suelta todo, deja ir'}
+              {breathePhase === 'inhale' ? '4 segundos. Llena tu pecho de aire' :
+               breathePhase === 'hold' ? '7 segundos. El aire te sostiene' :
+               '8 segundos. Suelta todo, deja ir'}
             </div>
             <div style={{ fontSize: 19, color: '#D6BFDD', marginBottom: 24 }}>
               Ciclo {Math.min(breatheCount + 1, 5)} de 5
@@ -5246,7 +5285,7 @@ function App() {
         {/* ── DBT: menú de habilidades ── */}
         {panicScreen === 'dbt' && <>
           <div data-titulo-ayuda tabIndex={-1} style={{ fontSize: 20, fontWeight: 800, color: 'white', textAlign: 'center', fontFamily: FONT, marginBottom: 6, outline: 'none' }}>
-            Habilidades DBT
+            Bajar la intensidad
           </div>
           <div style={{ fontSize: 19, color: '#E3E5D3', textAlign: 'center', marginBottom: 24 }}>
             Herramientas de regulación emocional. Escoge la que necesitas.
@@ -5351,13 +5390,13 @@ function App() {
             display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 18px', borderRadius: 22,
             background: '#D6BFDD', color: '#141833', fontWeight: 700, fontSize: 17, textDecoration: 'none',
           }}>
-            📞 Línea 106 — Atención en crisis
+            📞 Línea 106: atención en crisis
           </a>
           <a href="tel:123" style={{
             display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 18px', borderRadius: 22,
             background: 'white', color: '#141833', fontWeight: 700, fontSize: 17, textDecoration: 'none',
           }}>
-            🚨 123 — Emergencias
+            🚨 123: emergencias
           </a>
         </div>
       )}
@@ -5529,7 +5568,7 @@ function App() {
   const barraCheckin = (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '-14px -10px 4px' }}>
       <button type="button" onClick={() => { if (!checkinConAlgo) posponerCheckin(); abrirAyuda('checkin') }} style={{ ...botonCheckinSecundario, color: C.morado, textDecoration: 'underline' }}>
-        Ayuda
+        {BOTON_AYUDA}
       </button>
       <button type="button" onClick={posponerCheckin} style={{ ...botonCheckinSecundario, color: C.muted }}>
         Más tarde
@@ -5581,7 +5620,7 @@ function App() {
         </div>
         {habits.length === 0 ? (
           <button type="button" onClick={() => { posponerCheckin(); openModule('ahora', 'habitos') }} style={{
-            width: '100%', padding: '14px', borderRadius: 14, border: `1.5px dashed ${C.contorno}`,
+            width: '100%', padding: '14px', borderRadius: 14, border: `1.5px solid ${C.contorno}`,
             background: C.cream, color: C.rose, fontSize: 18, fontWeight: 700,
             cursor: 'pointer', fontFamily: 'inherit', textAlign: 'center',
           }}>
@@ -5801,9 +5840,11 @@ function App() {
 
         {view === 'ahora' && <>
           {!subTab && adentroView}
-          {subTab === 'habitos' && habitosView}
-          {subTab === 'rutina' && rutinaView}
-          {subTab === 'diario' && diarioView}
+          {/* Cada herramienta abre con su título, como «Tu momento» en Adentro
+              y «Para ti, esta semana» en Afuera: un solo estilo (revisión UX). */}
+          {subTab === 'habitos' && <><h1 style={tituloAdentro}>Tus hábitos</h1>{habitosView}</>}
+          {subTab === 'rutina' && <><h1 style={tituloAdentro}>Tu rutina</h1>{rutinaView}</>}
+          {subTab === 'diario' && <><h1 style={tituloAdentro}>Tu diario</h1>{diarioView}</>}
           {subTab === 'toolkit' && toolkitView}
           {subTab === 'programas' && programasView}
           {subTab === 'ai' && (isPremium ? (iaOk ? aiAgentView : (
@@ -5834,7 +5875,7 @@ function App() {
           <SubTabs
             tabs={[
               { id: 'board', label: 'Comunidad' },
-              { id: 'directorio', label: 'Acompañamiento' },
+              { id: 'directorio', label: 'Profesionales' },
             ]}
             active={subTab || 'board'}
             onChange={irASubTab}

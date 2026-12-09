@@ -1463,7 +1463,9 @@ function abiertaEn(fondo) {
 // Nombre del botón que abre las herramientas de crisis, tal como se ve en el
 // encabezado de la app (arriba a la derecha). Si se renombra el botón, se
 // cambia aquí y los textos de crisis lo siguen.
-export const BOTON_AYUDA = 'Ayuda'
+// «Apoyo» y no «Ayuda»: «Ayuda» se leía como centro de ayuda de la app y
+// abría la pantalla de crisis (revisión UX, dic 2026).
+export const BOTON_AYUDA = 'Apoyo'
 
 // Respuesta fija de la Guía IA ante una señal de crisis (sin pasar por el modelo).
 export const CRISIS_TEXT =

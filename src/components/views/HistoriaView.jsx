@@ -13,10 +13,10 @@ export default function HistoriaView({ showFullStory, setShowFullStory }) {
           "Soy el puente de miles de mujeres"
         </div>
         <div style={{ fontSize: 19, color: C.text, lineHeight: 1.8, marginBottom: 14 }}>
-          Ronda nació de las mujeres que me formaron. Mis dos abuelas quedaron viudas muy jóvenes y sacaron adelante familias enteras con las manos y con el alma. Crecí rodeada de mujeres poderosas — tías, primas, amigas — que se reinventaban una y otra vez sin pedir permiso.
+          Ronda nació de las mujeres que me formaron. Mis dos abuelas quedaron viudas muy jóvenes y sacaron adelante familias enteras con las manos y con el alma. Crecí rodeada de mujeres poderosas (tías, primas, amigas) que se reinventaban una y otra vez sin pedir permiso.
         </div>
         <div style={{ fontSize: 19, color: C.text, lineHeight: 1.8, marginBottom: 14 }}>
-          Yo también he tenido muchas vidas. Me divorcié a los 25 con tres maletas y a echar pa'lante. Me fui pa' Nueva York sin diploma, me gradué magna cum laude, me devolví pa' Colombia. Y cada vez que me caí, me levanté — pero nunca sola. Siempre hubo una mujer del otro lado tendiéndome la mano.
+          Yo también he tenido muchas vidas. Me divorcié a los 25 con tres maletas y a echar pa'lante. Me fui pa' Nueva York sin diploma, me gradué magna cum laude, me devolví pa' Colombia. Y cada vez que me caí, me levanté. Pero nunca sola. Siempre hubo una mujer del otro lado tendiéndome la mano.
         </div>
         <div style={{ fontSize: 19, color: C.text, lineHeight: 1.8, marginBottom: 14, fontWeight: 600 }}>
           Cada mujer que Dios me ha puesto en el camino me ha enseñado algo. Y sé que a ti también te ha pasado: alguien te sostuvo cuando no podías más.
@@ -24,16 +24,16 @@ export default function HistoriaView({ showFullStory, setShowFullStory }) {
         {/* Siempre en el DOM (oculto si está cerrado) para que aria-controls apunte a algo */}
         <div id="historia-completa" hidden={!showFullStory}>
           <div style={{ fontSize: 19, color: C.text, lineHeight: 1.8, marginBottom: 14 }}>
-            Pasé años con diagnósticos que no eran míos. Desde los 16 me nombraron de muchas maneras y ninguna encajaba, hasta que una neuropsicóloga puso la palabra correcta: altas capacidades cognitivas. Entenderlo me cambió la vida — no porque arreglara nada, sino porque por fin supe cómo funciono. En ese camino aprendí las herramientas que hoy son Ronda: DBT, regulación, respiración. Me certifiqué como profesora de yoga. Me fui 35 días a Grecia con 20 mujeres. Ahí vi el potencial: mujeres creciendo juntas. Eso tenía que ser una plataforma.
+            Pasé años con diagnósticos que no eran míos. Desde los 16 me nombraron de muchas maneras y ninguna encajaba, hasta que una neuropsicóloga puso la palabra correcta: altas capacidades cognitivas. Entenderlo me cambió la vida, no porque arreglara nada, sino porque por fin supe cómo funciono. En ese camino aprendí las herramientas que hoy son Ronda: DBT, regulación, respiración. Me certifiqué como profesora de yoga. Me fui 35 días a Grecia con 20 mujeres. Ahí vi el potencial: mujeres creciendo juntas. Eso tenía que ser una plataforma.
           </div>
           <div style={{ fontSize: 19, color: C.text, lineHeight: 1.8, marginBottom: 14 }}>
-            Yo también he escogido mal. He tomado malas decisiones. Me paro firme con ellas hoy. He sido personajes de mujeres de las que no me he sentido orgullosa. Pero las lecciones que me dejaron esas mujeres que me rodean — mis abuelas, mis maestras, mis amigas — esas me han sostenido.
+            Yo también he escogido mal. He tomado malas decisiones. Me paro firme con ellas hoy. He sido personajes de mujeres de las que no me he sentido orgullosa. Pero las lecciones que me dejaron esas mujeres que me rodean (mis abuelas, mis maestras, mis amigas), esas me han sostenido.
           </div>
           <div style={{ fontSize: 19, color: C.text, lineHeight: 1.8, marginBottom: 14 }}>
-            En los momentos de crisis buscaba apoyo y la psicóloga tenía citas — no estaba disponible. Pensé: ¿cómo tengo a alguien ahí cuando lo necesito? Alguien que conteste del otro lado. No importa de dónde, pero que esté ahí.
+            En los momentos de crisis buscaba apoyo y la psicóloga tenía citas: no estaba disponible. Pensé: ¿cómo tengo a alguien ahí cuando lo necesito? Alguien que conteste del otro lado. No importa de dónde, pero que esté ahí.
           </div>
           <div style={{ fontSize: 19, color: C.rose, lineHeight: 1.8, fontWeight: 600, fontStyle: 'italic', marginBottom: 14 }}>
-            Ronda es mi forma de devolver todo lo que recibí. No es mi historia — es la historia de todas las mujeres que me construyeron. Y yo solo quiero ser puente para que tú también tengas esa red, esas herramientas, esa ronda de mujeres que te acompaña.
+            Ronda es mi forma de devolver todo lo que recibí. No es mi historia: es la historia de todas las mujeres que me construyeron. Y yo solo quiero ser puente para que tú también tengas esa red, esas herramientas, esa ronda de mujeres que te acompaña.
           </div>
         </div>
         <button type="button" onClick={() => setShowFullStory(!showFullStory)}

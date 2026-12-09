@@ -41,14 +41,6 @@ function Franja({ compacta }) {
   )
 }
 
-/* "Arcilla, herramientas, horneado de tu pieza y agua aromática."
-   → ['Arcilla', 'herramientas', 'horneado de tu pieza', 'agua aromática'] */
-const partirIncluye = (texto = '') => (texto || '')
-  .replace(/\.$/, '')
-  .split(/,\s*|\s+y\s+/)
-  .map(s => s.trim())
-  .filter(Boolean)
-  .slice(0, 5)
 
 /* El tamaño del titular según su largo: los cortos van más grandes. */
 const tamanoTitular = (t = '') => (t.length <= 14 ? 12.5 : t.length <= 22 ? 10.5 : t.length <= 32 ? 8.6 : 7)
@@ -60,10 +52,9 @@ function Afiche({ plan, compacta, fecha, etiqueta }) {
   const titular = a.titular || plan.titulo
   const abajo = a.abajo ?? null
   const nota = a.nota ?? null
-  const incluye = partirIncluye(plan.incluye)
   const vino = { color: MORADO }
   return (
-    <span role="img" aria-label={`Afiche del plan ${plan.titulo}`} style={{
+    <span role="img" aria-label={`Afiche del plan ${plan.titulo}${fecha ? `, ${fecha[0]} ${fecha[1]}` : ''}`} style={{
       position: 'relative', flex: 1, minHeight: 0, background: CLARO, display: 'flex', flexDirection: 'column',
       padding: '6cqw 6.5cqw 4cqw', overflow: 'hidden',
     }}>
@@ -88,7 +79,8 @@ function Afiche({ plan, compacta, fecha, etiqueta }) {
         )}
       </span>
 
-      {/* Abajo: fecha y lo que incluye a la izquierda; la ilustración y la nota a la derecha. */}
+      {/* Abajo: la fecha a la izquierda; la ilustración y la nota a la derecha.
+          Lo que incluye ya no va aquí (letra de 10 px): está en «Antes de ir». */}
       <span aria-hidden="true" style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: compacta ? '1fr' : '38% 62%', alignItems: 'end', marginTop: '3cqw' }}>
         {!compacta && (
           <span style={{ display: 'block', textAlign: 'right', paddingRight: '2cqw', paddingBottom: '3cqw', ...vino }}>
@@ -97,12 +89,6 @@ function Afiche({ plan, compacta, fecha, etiqueta }) {
                 {fecha[0]}<br />{fecha[1]}
               </span>
             )}
-            {incluye.map((item, i) => (
-              <span key={item} style={{ display: 'block', fontFamily: FONT, fontSize: '2.9cqw', fontWeight: 500, letterSpacing: '0.03em', textTransform: 'uppercase', lineHeight: 1.45, color: '#141833' }}>
-                {i === incluye.length - 1 && incluye.length > 1 && <span style={{ display: 'block' }}>+</span>}
-                {item}
-              </span>
-            ))}
           </span>
         )}
         <span style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, justifyContent: 'flex-end' }}>

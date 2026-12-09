@@ -60,7 +60,9 @@ export default function DiarioView({
               <span style={{ display: 'inline-flex', transition: 'transform 0.15s', transform: journalMood === i ? 'scale(1.2)' : 'scale(1)' }}>
                 {icon(36, journalMood === i)}
               </span>
-              <div style={{ fontSize: 19, fontWeight: 700, color: MOOD_COLORS[i], marginTop: 2 }}>{MOOD_LABELS[i]}</div>
+              {/* Texto en navy (el salvia de «Genial» no llegaba a 4,5:1) y a
+                  15 px para que las cinco quepan en una fila con «Regular». */}
+              <div style={{ fontSize: 15, fontWeight: journalMood === i ? 800 : 600, color: C.navy, marginTop: 2 }}>{MOOD_LABELS[i]}</div>
             </button>
           ))}
         </div>
@@ -126,7 +128,7 @@ export default function DiarioView({
       {rec && (
         <div style={{ background: C.card, borderRadius: 18, padding: 18, boxShadow: SHADOW.sm, border: `2px solid ${rec.color}20` }}>
           <div style={{ fontSize: 20, fontWeight: 800, color: rec.color, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
-            {MOOD_LABELS[journalMood]} — {rec.label}
+            {MOOD_LABELS[journalMood]}: {rec.label}
           </div>
           <div style={{ fontSize: 19, color: C.muted, marginBottom: 14 }}>Basado en cómo te sientes, te recomendamos:</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -207,9 +209,8 @@ export default function DiarioView({
 
       {entries.length === 0 && (
         <div style={{ textAlign: 'center', padding: 40, color: C.subtle }}>
-          <div style={{ fontSize: 36, marginBottom: 10, color: C.lavanda, opacity: 0.4 }}>●</div>
-          <div style={{ fontSize: 19, fontWeight: 600 }}>Tu diario está vacío</div>
-          <div style={{ fontSize: 20, marginTop: 4 }}>Escribe tu primera reflexión arriba</div>
+          <div style={{ fontSize: 20, fontWeight: 700, color: C.navy }}>Tu diario está vacío</div>
+          <div style={{ fontSize: 17, marginTop: 4 }}>Escribe arriba tu primera reflexión.</div>
         </div>
       )}
     </div>

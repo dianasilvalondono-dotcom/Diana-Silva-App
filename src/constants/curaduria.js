@@ -23,12 +23,12 @@ export const CIUDAD_POR_DEFECTO = 'cartagena'
 export const ciudadValida = (c) => (CIUDADES.some(x => x.id === c) ? c : CIUDAD_POR_DEFECTO)
 
 export const SALAS = [
-  { id: 'salon', label: 'Salón', desc: 'Ideas y libros' },
-  { id: 'mesa', label: 'Mesa', desc: 'Catas, cocina y sobremesa' },
-  { id: 'taller', label: 'Taller', desc: 'Crear con las manos' },
-  { id: 'movimiento', label: 'Movimiento', desc: 'Caminar, bailar, entrenar' },
-  { id: 'ciudad', label: 'Ciudad', desc: 'Galerías, aperturas y recorridos' },
-  { id: 'acompanamiento', label: 'Acompañamiento', desc: 'Planes para sentirte acompañada' },
+  { id: 'salon', label: 'Libros e ideas', desc: 'Clubes de lectura y conversaciones' },
+  { id: 'mesa', label: 'Mesa y cocina', desc: 'Catas, cocina y sobremesa' },
+  { id: 'taller', label: 'Talleres', desc: 'Crear con las manos' },
+  { id: 'movimiento', label: 'Moverse', desc: 'Caminar, bailar, entrenar' },
+  { id: 'ciudad', label: 'Arte y ciudad', desc: 'Galerías, aperturas y recorridos' },
+  { id: 'acompanamiento', label: 'Círculos', desc: 'Círculos de conversación para sentirte acompañada' },
 ]
 
 /* Modalidad del plan: en persona o en línea (por voz, en grupo pequeño). */
