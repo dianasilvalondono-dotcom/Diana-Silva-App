@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { C } from '../constants/colors'
-import { FONT } from '../constants/tokens'
+import { FONT, FONT_DISPLAY } from '../constants/tokens'
 import Button from './ui/Button'
 import LineaCrisis from './ui/LineaCrisis'
 import { BotonEmergencia } from './ui/BotonesFlotantes'
@@ -13,14 +13,14 @@ import { autorizacionesParaRegistro, URL_AVISO } from '../lib/autorizaciones'
    nunca le llega ese texto: se traduce por el código del error y, si no
    trae código, por el mensaje conocido (bienvenida-10). */
 const MENSAJES_AUTH = {
-  invalid_credentials: 'Email o contraseña incorrectos.',
+  invalid_credentials: 'Correo o contraseña incorrectos.',
   email_not_confirmed: 'Primero confirma tu correo: abre el enlace que te enviamos (revisa también la carpeta de spam).',
   user_already_exists: 'Ese correo ya tiene una cuenta. Inicia sesión.',
   email_exists: 'Ese correo ya tiene una cuenta. Inicia sesión.',
   weak_password: 'Esa contraseña es muy fácil de adivinar. Prueba con una más larga, con letras y números.',
   same_password: 'La contraseña nueva tiene que ser distinta de la anterior.',
-  email_address_invalid: 'Revisa tu email: parece que tiene un error de escritura.',
-  validation_failed: 'Revisa tu email: parece que tiene un error de escritura.',
+  email_address_invalid: 'Revisa tu correo: parece que tiene un error de escritura.',
+  validation_failed: 'Revisa tu correo: parece que tiene un error de escritura.',
   over_email_send_rate_limit: 'Hiciste muchos intentos seguidos. Espera unos minutos y vuelve a intentarlo.',
   over_request_rate_limit: 'Hiciste muchos intentos seguidos. Espera unos minutos y vuelve a intentarlo.',
   signup_disabled: 'El registro está en pausa en este momento. Inténtalo más tarde.',
@@ -30,7 +30,7 @@ const MENSAJES_AUTH = {
 }
 const SIN_CONEXION = 'Parece que se cayó la conexión. Revisa tu internet e inténtalo de nuevo.'
 const MENSAJE_POR_DEFECTO = {
-  login: 'Revisa tu email y tu contraseña e inténtalo de nuevo.',
+  login: 'Revisa tu correo y tu contraseña e inténtalo de nuevo.',
   signup: 'Algo falló al crear tu cuenta. Inténtalo de nuevo.',
   reset: 'Algo falló al enviar el correo. Inténtalo de nuevo.',
   nueva: 'Algo falló al guardar tu contraseña. Inténtalo de nuevo.',
@@ -154,9 +154,9 @@ export default function AuthScreen({
   }
 
   const TITULOS = {
-    login: ['Bienvenida de vuelta', 'Tu compañera en cada etapa'],
-    signup: ['Únete a Ronda', 'Crea tu cuenta y empieza tu camino'],
-    reset: ['Recupera tu contraseña', 'Escribe tu email y te enviamos un enlace para crear una nueva.'],
+    login: ['Bienvenida de vuelta', 'Tus planes y tu gente te esperan.'],
+    signup: ['Únete a Ronda', 'Planes pequeños en tu ciudad, con gente de verdad. Crea tu cuenta en un minuto.'],
+    reset: ['Recupera tu contraseña', 'Escribe tu correo y te enviamos un enlace para crear una nueva.'],
     nueva: ['Crea tu contraseña nueva', 'Con ella vas a entrar de ahora en adelante.'],
   }
   const BOTON = { login: 'Entrar', signup: 'Crear cuenta', reset: 'Enviar enlace', nueva: 'Guardar contraseña' }
@@ -198,12 +198,16 @@ export default function AuthScreen({
         }}>Ronda</span>
       </div>
 
-      <div style={{
-        fontSize: 16, color: C.teal, fontWeight: 600, fontStyle: 'italic',
-        fontFamily: FONT, marginBottom: 40,
-      }}>
-        Creces tú, crecemos todas
-      </div>
+      {/* El mismo mensaje de Inicio: lo primero que ve alguien que llega por
+          un enlace compartido dice qué es Ronda. */}
+      <p style={{ margin: '0 0 32px', textAlign: 'center', color: C.morado, position: 'relative' }}>
+        <span style={{ display: 'block', fontFamily: FONT, fontWeight: 700, textTransform: 'uppercase', fontSize: 24, lineHeight: 1.05, letterSpacing: '-0.01em', textWrap: 'balance' }}>
+          La vida pasa afuera de la pantalla
+        </span>
+        <span style={{ display: 'block', marginTop: 6, fontFamily: FONT_DISPLAY, fontStyle: 'italic', fontSize: 22, lineHeight: 1.15 }}>
+          y Ronda te ayuda a volver a ella
+        </span>
+      </p>
 
       {/* Card */}
       <div style={{
@@ -234,7 +238,7 @@ export default function AuthScreen({
           {mode !== 'nueva' && (
             <input
               type="email" value={email} onChange={e => setEmail(e.target.value)}
-              placeholder="Email" aria-label="Email"
+              placeholder="Correo" aria-label="Correo"
               id="auth-email" name="email" autoComplete="email" inputMode="email"
               style={inputStyle} required
             />
@@ -338,10 +342,6 @@ export default function AuthScreen({
       <p style={{ margin: '24px auto 0', maxWidth: 380, fontSize: 14, color: C.subtle, lineHeight: 1.5, textAlign: 'center', fontStyle: 'italic' }}>
         Si estás en crisis, llama a la <LineaCrisis numero="106">Línea 106</LineaCrisis>, o al <LineaCrisis numero="123">123</LineaCrisis> si estás en peligro inmediato.
       </p>
-
-      <div style={{ fontSize: 13, color: C.subtle, marginTop: 32, textAlign: 'center', lineHeight: 1.5, position: 'relative' }}>
-        Tu compañera en cada etapa — en ronda, crecemos juntas.
-      </div>
 
       {/* El botón de emergencia abre la misma Ayuda que «Ayuda», arriba. */}
       {onAyuda && <BotonEmergencia onAbrir={onAyuda} />}

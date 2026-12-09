@@ -1,7 +1,7 @@
 {
-  "name": "Ronda — Tu compañera en cada etapa",
+  "name": "Ronda",
   "short_name": "Ronda",
-  "description": "Herramientas de bienestar para mujeres. Hábitos, diario de voz, programas y una comunidad anónima con la Guía IA de Ronda.",
+  "description": "Planes pequeños en tu ciudad para conocer gente de verdad. Ronda te ayuda a salir de la pantalla y volver a la vida real.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#EEF3F9",

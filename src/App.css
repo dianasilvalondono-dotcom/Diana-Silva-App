@@ -63,6 +63,14 @@ body {
 .flotante-nombre {
   display: none;
 }
+/* En el celular, con la hoja de un plan abierta, el corazón se esconde: la
+   hoja tiene arriba su propia «Ayuda», fija, y el corazón le tapaba «Más»
+   y las acciones del plan. En pantalla ancha va fuera de la columna. */
+@media (max-width: 809px) {
+  .flotante.oculto-en-celular {
+    display: none;
+  }
+}
 @media (min-width: 810px) {
   .flotante {
     right: 16px;
